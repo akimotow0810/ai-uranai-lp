@@ -60,7 +60,7 @@
     .hand { font-family: 'Klee One', cursive; }
 
     /* =========================================
-       オープニング演出（星扉イントロ）
+       豪華4幕シネマティック・オープニングムービー（約4.2秒）
        ========================================= */
     #mystic-intro {
         position: fixed;
@@ -69,35 +69,268 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         background:
-            radial-gradient(circle at 50% 45%, rgba(255, 250, 240, 0.96) 0%, rgba(244, 234, 255, 0.98) 42%, rgba(232, 215, 252, 0.99) 100%);
-        transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
-        cursor: pointer;
+            radial-gradient(circle at 50% 44%, #2d1854 0%, #190c33 52%, #0e061f 100%);
+        transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
     }
     #mystic-intro.intro-exit {
         opacity: 0;
-        transform: scale(1.08);
+        transform: scale(1.06);
         visibility: hidden;
         pointer-events: none;
     }
-    @keyframes introBurst {
-        0% { transform: scale(0.55); opacity: 0; }
-        55% { transform: scale(1.04); opacity: 1; }
-        100% { transform: scale(1); opacity: 1; }
+    #mystic-intro.intro-hidden {
+        display: none;
     }
-    @keyframes introRingExpand {
-        0% { transform: scale(0.4) rotate(0deg); opacity: 0; }
-        40% { opacity: 0.9; }
-        100% { transform: scale(1.15) rotate(120deg); opacity: 0.65; }
+
+    /* 夜空 → 夜明けオーロラへの劇的転調レイヤー */
+    .intro-dawn-bg {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background:
+            radial-gradient(circle at 24% 26%, rgba(236, 214, 255, 0.95) 0%, transparent 52%),
+            radial-gradient(circle at 78% 30%, rgba(254, 220, 238, 0.92) 0%, transparent 50%),
+            radial-gradient(circle at 50% 78%, rgba(255, 241, 200, 0.88) 0%, transparent 52%),
+            linear-gradient(180deg, #f8f2ff 0%, #fff7fb 54%, #fdfaff 100%);
+        transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
     }
-    @keyframes introTextFade {
-        0% { opacity: 0; transform: translateY(10px); letter-spacing: 0.25em; }
-        100% { opacity: 1; transform: translateY(0); letter-spacing: 0.12em; }
+    #mystic-intro.phase-dawn .intro-dawn-bg { opacity: 1; }
+
+    /* シネマティック上下レターボックス帯 */
+    .cinema-bar {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 5.5vh;
+        max-height: 46px;
+        background: rgba(12, 5, 26, 0.88);
+        z-index: 35;
+        transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.8s ease;
+        pointer-events: none;
     }
-    .intro-emblem { animation: introBurst 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .intro-ring { animation: introRingExpand 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .intro-title { animation: introTextFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
-    .intro-sub { animation: introTextFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both; }
+    .cinema-bar-top { top: 0; transform: translateY(0); }
+    .cinema-bar-bottom { bottom: 0; transform: translateY(0); }
+    #mystic-intro.phase-dawn .cinema-bar { background: rgba(70, 44, 114, 0.22); }
+    #mystic-intro.intro-exit .cinema-bar-top { transform: translateY(-100%); }
+    #mystic-intro.intro-exit .cinema-bar-bottom { transform: translateY(100%); }
+
+    /* まばゆい転調ホワイト＆ゴールドフラッシュ */
+    #intro-flash {
+        position: absolute;
+        inset: 0;
+        z-index: 32;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff7d6 45%, rgba(232, 205, 255, 0.85) 100%);
+    }
+    @keyframes flashBoom {
+        0% { opacity: 0; }
+        28% { opacity: 0.96; }
+        100% { opacity: 0; }
+    }
+    #intro-flash.is-flashing { animation: flashBoom 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* 幕（Act）共通制御 */
+    .intro-act {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        text-align: center;
+        z-index: 20;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+    }
+    .intro-act.act-active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .intro-act.act-leave {
+        opacity: 0;
+        transform: scale(1.06);
+        visibility: hidden;
+    }
+
+    /* 第1幕：夜空の語りテキスト */
+    .act1-line {
+        opacity: 0;
+        transform: translateY(14px);
+        letter-spacing: 0.22em;
+        transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 1.1s ease;
+    }
+    .intro-act.act-active .act1-line {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 0.12em;
+    }
+
+    /* 第2幕：黄金アストロラーベ魔法陣 & 3枚タロット召喚 */
+    .astrolabe-wrap {
+        position: relative;
+        width: min(76vw, 340px);
+        height: min(76vw, 340px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(0.55);
+        opacity: 0;
+        transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+    .intro-act.act-active .astrolabe-wrap {
+        transform: scale(1);
+        opacity: 1;
+    }
+    .intro-tarot-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1100px;
+    }
+    .intro-tarot {
+        position: absolute;
+        width: 72px;
+        height: 108px;
+        transform-style: preserve-3d;
+        opacity: 0;
+        transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    @media (min-width: 640px) {
+        .intro-tarot { width: 88px; height: 132px; }
+    }
+    .intro-tarot-left { transform: translate(-20px, 40px) rotateZ(-28deg) scale(0.6); }
+    .intro-tarot-right { transform: translate(20px, 40px) rotateZ(28deg) scale(0.6); }
+    .intro-tarot-center { transform: translateY(45px) scale(0.7) rotateY(180deg); z-index: 5; }
+
+    .intro-act.act-active .intro-tarot-left {
+        opacity: 0.92;
+        transform: translate(-96px, 14px) rotateZ(-16deg) scale(0.92);
+        transition-delay: 0.08s;
+    }
+    .intro-act.act-active .intro-tarot-right {
+        opacity: 0.92;
+        transform: translate(96px, 14px) rotateZ(16deg) scale(0.92);
+        transition-delay: 0.16s;
+    }
+    .intro-act.act-active .intro-tarot-center {
+        opacity: 1;
+        transform: translateY(-6px) scale(1.06) rotateY(180deg);
+        transition-delay: 0.12s;
+    }
+    #intro-tarot-center.card-reveal {
+        transform: translateY(-10px) scale(1.24) rotateY(0deg) !important;
+        transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .intro-tarot-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 0.8rem;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .intro-tarot-back {
+        transform: rotateY(180deg);
+        background: linear-gradient(145deg, #321b5c 0%, #5e389c 55%, #371c66 100%);
+        border: 1.5px solid rgba(246, 211, 101, 0.85);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(246, 211, 101, 0.25);
+        color: #f6d365;
+    }
+    .intro-tarot-front {
+        background: linear-gradient(160deg, #fff9e8 0%, #f3e4ff 48%, #ffddee 100%);
+        border: 2px solid #eab308;
+        box-shadow: 0 0 36px rgba(246, 211, 101, 0.9), 0 12px 30px rgba(124, 82, 214, 0.45);
+        color: #5b379e;
+    }
+
+    /* 第3幕：夜明けのオーロラ＆澪の華麗なる登場 */
+    .act3-mio-frame {
+        transform: scale(0.76) translateY(20px);
+        opacity: 0;
+        transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+    .intro-act.act-active .act3-mio-frame {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+    .act3-title {
+        opacity: 0;
+        transform: translateY(14px);
+        letter-spacing: 0.28em;
+        transition: opacity 0.75s ease 0.18s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s, letter-spacing 0.95s ease 0.18s;
+    }
+    .intro-act.act-active .act3-title {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 0.14em;
+    }
+    .act3-quote {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.75s ease 0.42s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
+    }
+    .intro-act.act-active .act3-quote {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* SKIPボタン＆ムービー進行ライン */
+    #intro-skip-btn {
+        position: absolute;
+        right: 18px;
+        bottom: calc(5.5vh + 14px);
+        z-index: 40;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 15px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: rgba(255, 248, 224, 0.92);
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(244, 207, 106, 0.42);
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    #intro-skip-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+        transform: translateY(-1px);
+    }
+    #mystic-intro.phase-dawn #intro-skip-btn {
+        color: #5b3b96;
+        background: rgba(255, 255, 255, 0.78);
+        border-color: rgba(139, 100, 214, 0.35);
+    }
+    #intro-timeline-track {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 3px;
+        z-index: 42;
+        background: rgba(255, 255, 255, 0.15);
+    }
+    #intro-timeline-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #f4cf6a 0%, #e57aa6 55%, #8b64d6 100%);
+        box-shadow: 0 0 10px rgba(244, 207, 106, 0.9);
+    }
 
     /* =========================================
        ヒーロー登場シーケンス（イントロ明けに発火）
@@ -516,26 +749,110 @@
 </head>
 <body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden pb-24 md:pb-0">
 
-<!-- オープニング演出（着いた瞬間のキャッチーな星扉イントロ） -->
-<div id="mystic-intro" role="presentation" aria-hidden="true">
-  <div class="relative flex flex-col items-center text-center px-6">
-    <!-- 広がる星座魔法陣リング -->
-    <div class="relative flex items-center justify-center mb-5">
-      <svg class="intro-ring w-48 h-48 sm:w-56 sm:h-56 pointer-events-none" viewBox="0 0 220 220" fill="none">
-        <circle cx="110" cy="110" r="102" stroke="#d49b24" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 6"/>
-        <circle cx="110" cy="110" r="88" stroke="#a78bfa" stroke-opacity="0.42" stroke-width="1"/>
-        <path d="M110 2L113 12L123 15L113 18L110 28L107 18L97 15L107 12L110 2Z" fill="#eab308"/>
-        <path d="M110 192L112.5 200L120.5 202.5L112.5 205L110 213L107.5 205L99.5 202.5L107.5 200L110 192Z" fill="#c084fc"/>
-        <circle cx="212" cy="110" r="3" fill="#e57aa6"/>
-        <circle cx="8" cy="110" r="3" fill="#d49b24"/>
+<!-- 豪華4幕シネマティック・オープニングムービー（約4.2秒） -->
+<div id="mystic-intro" role="dialog" aria-label="オープニングムービー">
+  <!-- 夜明け転調オーロラ背景 -->
+  <div class="intro-dawn-bg"></div>
+  <!-- 専用星空・星座・流れ星・星屑バーストキャンバス -->
+  <canvas id="intro-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+  <!-- 映画風レターボックス上下帯 -->
+  <div class="cinema-bar cinema-bar-top"></div>
+  <div class="cinema-bar cinema-bar-bottom"></div>
+  <!-- 夜→夜明けの転調フラッシュ -->
+  <div id="intro-flash"></div>
+
+  <!-- 第1幕：夜空と星座の結び -->
+  <div id="intro-act-1" class="intro-act">
+    <p class="act1-line text-amber-200/90 text-xs sm:text-sm tracking-[0.28em] mb-3 font-headline">✦ HOSHI NO HINTO ✦</p>
+    <p class="act1-line hand text-purple-100 text-lg sm:text-2xl leading-relaxed drop-shadow-[0_0_16px_rgba(244,207,106,0.45)]" style="transition-delay:0.18s">
+      眠れない夜、星はそっと<br class="sm:hidden">あなたを見つめている——
+    </p>
+  </div>
+
+  <!-- 第2幕：黄金アストロラーベ魔法陣 & 3枚タロット召喚 -->
+  <div id="intro-act-2" class="intro-act">
+    <div class="astrolabe-wrap">
+      <!-- 外環（黄道＆月相） -->
+      <svg class="absolute inset-0 w-full h-full spin-slow" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+        <circle cx="180" cy="180" r="168" stroke="#f6d365" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="4 6"/>
+        <circle cx="180" cy="180" r="154" stroke="#d8b4fe" stroke-opacity="0.45" stroke-width="1"/>
+        <circle cx="180" cy="180" r="134" stroke="#f6d365" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="2 8"/>
+        <polygon points="180,26 313,256 47,256" stroke="#f6d365" stroke-opacity="0.32" stroke-width="1" fill="none"/>
+        <polygon points="180,334 47,104 313,104" stroke="#e57aa6" stroke-opacity="0.32" stroke-width="1" fill="none"/>
+        <path d="M180 4L183 14L193 17L183 20L180 30L177 20L167 17L177 14L180 4Z" fill="#fde047"/>
+        <path d="M180 330L183 340L193 343L183 346L180 356L177 346L167 343L177 340L180 330Z" fill="#f4a8c7"/>
+        <circle cx="348" cy="180" r="4" fill="#fde047"/>
+        <circle cx="12" cy="180" r="4" fill="#c084fc"/>
       </svg>
-      <!-- 中央の澪エンブレム -->
-      <div class="intro-emblem absolute p-1.5 rounded-full bg-gradient-to-tr from-purple-300 via-pink-200 to-amber-200 shadow-[0_0_40px_rgba(167,139,250,0.45)]">
-        <img src="static/lp/mio-avatar.png" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-white">
+      <!-- 内環（逆回転） -->
+      <svg class="absolute inset-8 w-[calc(100%-4rem)] h-[calc(100%-4rem)] spin-reverse" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <circle cx="130" cy="130" r="118" stroke="#f9a8d4" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 9"/>
+        <circle cx="130" cy="130" r="84" stroke="#fde047" stroke-opacity="0.35" stroke-width="1"/>
+      </svg>
+
+      <!-- 3枚のタロットカード召喚＆中央3Dフリップ -->
+      <div class="intro-tarot-stage">
+        <div class="intro-tarot intro-tarot-left">
+          <div class="intro-tarot-face intro-tarot-back">
+            <span class="text-xl">☽</span>
+            <span class="text-[8px] tracking-widest mt-1 opacity-80">THE MOON</span>
+          </div>
+        </div>
+        <div class="intro-tarot intro-tarot-right">
+          <div class="intro-tarot-face intro-tarot-back">
+            <span class="text-xl">✦</span>
+            <span class="text-[8px] tracking-widest mt-1 opacity-80">THE STAR</span>
+          </div>
+        </div>
+        <div id="intro-tarot-center" class="intro-tarot intro-tarot-center">
+          <div class="intro-tarot-face intro-tarot-front">
+            <span class="text-[8px] tracking-[0.2em] text-amber-600 font-bold">Ⅹ</span>
+            <span class="text-2xl sm:text-3xl my-1 text-lavender-deep">☸</span>
+            <span class="text-[9px] font-headline font-bold text-ink">運命の輪</span>
+          </div>
+          <div class="intro-tarot-face intro-tarot-back">
+            <span class="text-2xl">✦</span>
+            <span class="text-[8px] tracking-[0.2em] mt-1">MIO</span>
+          </div>
+        </div>
       </div>
     </div>
-    <p class="intro-title font-headline text-xl sm:text-2xl font-bold accent-gradient">✦ 星のヒント ✦</p>
-    <p class="intro-sub hand text-xs sm:text-sm text-ink-soft mt-1.5">AI占い師 澪が、今日のあなたを照らします</p>
+    <p class="hand text-amber-200/95 text-sm sm:text-base mt-3 tracking-widest drop-shadow-[0_0_12px_rgba(246,211,101,0.65)]">
+      運命のカードが、ひらく——
+    </p>
+  </div>
+
+  <!-- 第3幕：夜明けのパステルオーロラ & 澪の登場・セリフ -->
+  <div id="intro-act-3" class="intro-act">
+    <div class="act3-mio-frame relative mb-5">
+      <!-- 背後で輝くラベンダー＆ゴールドの魔法陣 -->
+      <svg class="absolute -inset-8 sm:-inset-10 w-[calc(100%+4rem)] sm:w-[calc(100%+5rem)] h-[calc(100%+4rem)] sm:h-[calc(100%+5rem)] pointer-events-none spin-slow opacity-80" viewBox="0 0 320 320" fill="none" aria-hidden="true">
+        <circle cx="160" cy="160" r="150" stroke="#d49b24" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 6"/>
+        <circle cx="160" cy="160" r="136" stroke="#a78bfa" stroke-opacity="0.4" stroke-width="1"/>
+        <path d="M160 2L163 11L172 14L163 17L160 26L157 17L148 14L157 11L160 2Z" fill="#eab308"/>
+        <circle cx="310" cy="160" r="3.5" fill="#e57aa6"/>
+        <circle cx="10" cy="160" r="3.5" fill="#a78bfa"/>
+      </svg>
+      <div class="aura-pulse absolute -inset-4 rounded-[2.4rem] bg-gradient-to-tr from-purple-300/60 via-pink-200/60 to-amber-200/65 blur-2xl"></div>
+      <div class="relative w-44 h-44 sm:w-56 sm:h-56 rounded-[2rem] p-2 bg-white/95 border-2 border-amber-200/90 shadow-[0_22px_60px_rgba(139,100,214,0.28)]">
+        <div class="mio-card-sheen relative w-full h-full rounded-[1.5rem] overflow-hidden">
+          <img src="static/lp/mio.png" alt="AI占い師 澪" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+    <p class="act3-title font-headline text-2xl sm:text-4xl font-bold accent-gradient">✦ 星のヒント ✦</p>
+    <p class="act3-quote hand text-sm sm:text-lg text-ink mt-2.5 px-4">
+      「はじめまして、澪です。<br class="sm:hidden">あなたの毎日に、星のヒントを。」
+    </p>
+  </div>
+
+  <!-- スキップボタン & 再生タイムラインバー -->
+  <button id="intro-skip-btn" type="button" aria-label="オープニングをスキップ">
+    <span>SKIP</span>
+    <span class="text-xs leading-none">▸</span>
+  </button>
+  <div id="intro-timeline-track" aria-hidden="true">
+    <div id="intro-timeline-fill"></div>
   </div>
 </div>
 
@@ -561,15 +878,23 @@
       <img src="static/lp/mio-avatar.png" alt="AI占い師 澪" class="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover ring-2 ring-purple-200 shadow-sm group-hover:scale-105 transition-transform">
       <span class="font-headline text-lg md:text-xl text-ink font-bold tracking-tight">星のヒント</span>
     </a>
-    <nav class="hidden md:flex gap-6 items-center text-sm font-medium">
+    <nav class="hidden md:flex gap-5 items-center text-sm font-medium">
       <a class="text-ink-soft hover:text-lavender transition-colors" href="#letter">澪について</a>
       <a class="text-ink-soft hover:text-lavender transition-colors" href="#worry">できること</a>
       <a class="text-ink-soft hover:text-lavender transition-colors" href="#methods">占術</a>
       <a class="text-ink-soft hover:text-lavender transition-colors" href="#pricing">料金</a>
       <a class="text-ink-soft hover:text-lavender transition-colors" href="#faq">FAQ</a>
+      <button id="replay-op-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-lavender-deep bg-lavender-soft hover:bg-purple-100 border border-purple-200/80 transition-colors cursor-pointer" title="オープニングムービーをもう一度見る">
+        <span class="text-gold">✦</span><span>OP</span>
+      </button>
       <a class="cta px-5 py-2 rounded-full font-bold text-sm" href="https://lin.ee/OBc87Mb">無料ではじめる</a>
     </nav>
-    <a class="md:hidden cta px-4 py-2 rounded-full font-bold text-xs" href="https://lin.ee/OBc87Mb">無料ではじめる</a>
+    <div class="md:hidden flex items-center gap-2">
+      <button id="replay-op-btn-mobile" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-lavender-deep bg-lavender-soft border border-purple-200/80" aria-label="オープニングムービーをもう一度見る">
+        <span class="text-gold">✦</span><span>OP</span>
+      </button>
+      <a class="cta px-3.5 py-2 rounded-full font-bold text-xs" href="https://lin.ee/OBc87Mb">無料ではじめる</a>
+    </div>
   </div>
 </header>
 
@@ -1449,27 +1774,338 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // =====================================================
-  // 1. オープニング星扉イントロ & ヒーロー登場トリガー
+  // 1. 豪華4幕シネマティック・オープニングムービー（約4.2秒 & リプレイ対応）
   // =====================================================
   const introEl = document.getElementById('mystic-intro');
-  let introClosed = false;
+  const introCanvas = document.getElementById('intro-canvas');
+  const introFlash = document.getElementById('intro-flash');
+  const introAct1 = document.getElementById('intro-act-1');
+  const introAct2 = document.getElementById('intro-act-2');
+  const introAct3 = document.getElementById('intro-act-3');
+  const introTarotCenter = document.getElementById('intro-tarot-center');
+  const introSkipBtn = document.getElementById('intro-skip-btn');
+  const introTimelineFill = document.getElementById('intro-timeline-fill');
+  const replayBtns = [document.getElementById('replay-op-btn'), document.getElementById('replay-op-btn-mobile')].filter(Boolean);
+
+  const OP_DURATION = 4200;
+  let introTimers = [];
+  let introRafId = 0;
+  let introActive = false;
+
+  function clearIntroTimers() {
+    introTimers.forEach((id) => clearTimeout(id));
+    introTimers = [];
+    if (introRafId) {
+      cancelAnimationFrame(introRafId);
+      introRafId = 0;
+    }
+  }
 
   function finishIntro() {
-    if (introClosed) return;
-    introClosed = true;
+    if (!introActive && document.body.classList.contains('hero-ready')) return;
+    introActive = false;
+    clearIntroTimers();
+    if (introTimelineFill) introTimelineFill.style.width = '100%';
     if (introEl) {
       introEl.classList.add('intro-exit');
-      setTimeout(() => introEl.remove(), 850);
+      const hideId = setTimeout(() => {
+        if (!introActive) introEl.classList.add('intro-hidden');
+      }, 900);
+      introTimers.push(hideId);
     }
     document.body.classList.add('hero-ready');
   }
 
-  if (prefersReducedMotion || !introEl) {
-    finishIntro();
-  } else {
-    introEl.addEventListener('click', finishIntro, { once: true });
-    setTimeout(finishIntro, 1250);
+  function startIntroMovie() {
+    if (!introEl || prefersReducedMotion) {
+      if (introEl) introEl.classList.add('intro-hidden');
+      document.body.classList.add('hero-ready');
+      return;
+    }
+
+    clearIntroTimers();
+    introActive = true;
+    document.body.classList.remove('hero-ready');
+
+    // 各幕・エフェクトの初期状態リセット
+    introEl.classList.remove('intro-hidden', 'intro-exit', 'phase-dawn');
+    [introAct1, introAct2, introAct3].forEach((act) => {
+      if (act) act.classList.remove('act-active', 'act-leave');
+    });
+    if (introTarotCenter) introTarotCenter.classList.remove('card-reveal');
+    if (introFlash) {
+      introFlash.classList.remove('is-flashing');
+      void introFlash.offsetWidth;
+    }
+    if (introTimelineFill) introTimelineFill.style.width = '0%';
+
+    // 専用フルスクリーンCanvas（星座描画・流れ星・バースト・夜明け花びら）
+    let burstTriggered = false;
+    const startTime = performance.now();
+
+    if (introCanvas) {
+      const ictx = introCanvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let iw = window.innerWidth;
+      let ih = window.innerHeight;
+      introCanvas.width = Math.floor(iw * dpr);
+      introCanvas.height = Math.floor(ih * dpr);
+      ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 背景ワープ星（100粒）
+      const bgStars = Array.from({ length: 100 }, () => ({
+        x: Math.random() * iw,
+        y: Math.random() * ih,
+        r: 0.8 + Math.random() * 2.2,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.03 + Math.random() * 0.04,
+        isStar: Math.random() < 0.25
+      }));
+
+      // 星座ポイント（カシオペア＆星冠風の美しい配置）
+      const constellationPts = [
+        [0.18, 0.30], [0.30, 0.23], [0.43, 0.31],
+        [0.57, 0.22], [0.71, 0.29], [0.82, 0.21]
+      ].map(([rx, ry]) => ({ x: iw * rx, y: ih * ry }));
+
+      // バースト粒子＆衝撃波リング
+      const burstParticles = [];
+      let shockwave = null;
+
+      function triggerBurst() {
+        const cx = iw / 2;
+        const cy = ih / 2;
+        const colors = ['#fde047', '#f6d365', '#e57aa6', '#c084fc', '#ffffff'];
+        for (let i = 0; i < 64; i++) {
+          const angle = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.2;
+          const speed = 2.8 + Math.random() * 8.5;
+          burstParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 2 + Math.random() * 4.5,
+            life: 0,
+            maxLife: 38 + Math.random() * 26,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+        shockwave = { r: 20, alpha: 0.95 };
+      }
+
+      // 夜明けの舞い上がる光の花びら・星屑
+      const dawnSparkles = Array.from({ length: 48 }, () => ({
+        x: Math.random() * iw,
+        y: ih + Math.random() * ih * 0.5,
+        vy: -(1.2 + Math.random() * 2.2),
+        vx: (Math.random() - 0.5) * 0.9,
+        size: 3 + Math.random() * 5,
+        phase: Math.random() * Math.PI * 2,
+        color: ['#d49b24', '#f4cf6a', '#a78bfa', '#e57aa6'][Math.floor(Math.random() * 4)]
+      }));
+
+      function drawStarShape(x, y, rad, fillStyle) {
+        ictx.save();
+        ictx.translate(x, y);
+        ictx.fillStyle = fillStyle;
+        ictx.beginPath();
+        const inner = rad * 0.25;
+        for (let i = 0; i < 8; i++) {
+          const rr = i % 2 === 0 ? rad : inner;
+          const a = (i * Math.PI) / 4;
+          if (i === 0) ictx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ictx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ictx.closePath();
+        ictx.fill();
+        ictx.restore();
+      }
+
+      function renderIntro(now) {
+        if (!introActive) return;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / OP_DURATION);
+        if (introTimelineFill) introTimelineFill.style.width = (progress * 100).toFixed(1) + '%';
+
+        ictx.clearRect(0, 0, iw, ih);
+
+        // 夜フェーズ（0〜2.35秒）：星空＋星座描画＋流れ星
+        const nightFade = elapsed < 2150 ? 1 : Math.max(0, 1 - (elapsed - 2150) / 450);
+        if (nightFade > 0) {
+          bgStars.forEach((s) => {
+            s.phase += s.speed;
+            const a = (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase))) * nightFade;
+            if (s.isStar) {
+              drawStarShape(s.x, s.y, s.r * 2.2, `rgba(255, 244, 200, ${a})`);
+            } else {
+              ictx.beginPath();
+              ictx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ictx.fillStyle = `rgba(240, 226, 255, ${a})`;
+              ictx.fill();
+            }
+          });
+
+          // 星座を光線で1本ずつ結ぶ（0.15s〜1.15s）
+          const segTotal = constellationPts.length - 1;
+          const drawP = Math.min(1, Math.max(0, (elapsed - 120) / 980)) * segTotal;
+          ictx.save();
+          ictx.strokeStyle = `rgba(246, 211, 101, ${0.72 * nightFade})`;
+          ictx.lineWidth = 1.6;
+          ictx.shadowColor = 'rgba(246, 211, 101, 0.9)';
+          ictx.shadowBlur = 10;
+          for (let i = 0; i < segTotal; i++) {
+            const segP = Math.min(1, Math.max(0, drawP - i));
+            if (segP <= 0) break;
+            const p1 = constellationPts[i];
+            const p2 = constellationPts[i + 1];
+            const ex = p1.x + (p2.x - p1.x) * segP;
+            const ey = p1.y + (p2.y - p1.y) * segP;
+            ictx.beginPath();
+            ictx.moveTo(p1.x, p1.y);
+            ictx.lineTo(ex, ey);
+            ictx.stroke();
+          }
+          ictx.restore();
+
+          // 星座の星点
+          constellationPts.forEach((pt, idx) => {
+            if (drawP >= idx - 0.15) {
+              drawStarShape(pt.x, pt.y, 6.2, `rgba(255, 240, 165, ${0.95 * nightFade})`);
+            }
+          });
+
+          // 2筋の流れ星（0.32s & 0.85s）
+          [
+            { t0: 320, dur: 520, sx: iw * 0.84, sy: ih * 0.14, dx: -iw * 0.42, dy: ih * 0.24 },
+            { t0: 860, dur: 480, sx: iw * 0.72, sy: ih * 0.10, dx: -iw * 0.36, dy: ih * 0.22 }
+          ].forEach((m) => {
+            if (elapsed >= m.t0 && elapsed <= m.t0 + m.dur) {
+              const mp = (elapsed - m.t0) / m.dur;
+              const mx = m.sx + m.dx * mp;
+              const my = m.sy + m.dy * mp;
+              const tailX = mx - m.dx * 0.26;
+              const tailY = my - m.dy * 0.26;
+              const ma = (mp < 0.2 ? mp / 0.2 : 1 - mp) * nightFade;
+              const grad = ictx.createLinearGradient(mx, my, tailX, tailY);
+              grad.addColorStop(0, `rgba(255, 243, 180, ${ma})`);
+              grad.addColorStop(0.5, `rgba(229, 122, 166, ${ma * 0.7})`);
+              grad.addColorStop(1, 'rgba(255,255,255,0)');
+              ictx.strokeStyle = grad;
+              ictx.lineWidth = 2.4;
+              ictx.lineCap = 'round';
+              ictx.beginPath();
+              ictx.moveTo(mx, my);
+              ictx.lineTo(tailX, tailY);
+              ictx.stroke();
+              drawStarShape(mx, my, 6.5, `rgba(255, 250, 210, ${ma})`);
+            }
+          });
+        }
+
+        // タロット展開バースト（1.85s）
+        if (elapsed >= 1820 && !burstTriggered) {
+          burstTriggered = true;
+          triggerBurst();
+        }
+        if (shockwave && shockwave.alpha > 0.01) {
+          shockwave.r += 11;
+          shockwave.alpha *= 0.92;
+          ictx.beginPath();
+          ictx.arc(iw / 2, ih / 2, shockwave.r, 0, Math.PI * 2);
+          ictx.strokeStyle = `rgba(246, 211, 101, ${shockwave.alpha})`;
+          ictx.lineWidth = 2.5;
+          ictx.stroke();
+        }
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const p = burstParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.965;
+          p.vy *= 0.965;
+          p.life++;
+          const pa = Math.max(0, 1 - p.life / p.maxLife);
+          ictx.globalAlpha = pa;
+          drawStarShape(p.x, p.y, p.size, p.color);
+          ictx.globalAlpha = 1;
+          if (p.life >= p.maxLife) burstParticles.splice(i, 1);
+        }
+
+        // 夜明けフェーズ（2.25s〜）：パステル星屑の上昇
+        if (elapsed >= 2250) {
+          const dawnAlpha = Math.min(1, (elapsed - 2250) / 450);
+          dawnSparkles.forEach((sp) => {
+            sp.y += sp.vy;
+            sp.x += sp.vx + Math.sin(sp.phase) * 0.35;
+            sp.phase += 0.05;
+            if (sp.y < -20) {
+              sp.y = ih + 20;
+              sp.x = Math.random() * iw;
+            }
+            ictx.globalAlpha = dawnAlpha * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(sp.phase)));
+            drawStarShape(sp.x, sp.y, sp.size, sp.color);
+            ictx.globalAlpha = 1;
+          });
+        }
+
+        introRafId = requestAnimationFrame(renderIntro);
+      }
+
+      introRafId = requestAnimationFrame(renderIntro);
+    }
+
+    // 4幕タイムライン制御（計4.2秒）
+    // 第1幕（0.05s〜1.20s）：夜空と星座の結び・語り
+    introTimers.push(setTimeout(() => {
+      if (introAct1) introAct1.classList.add('act-active');
+    }, 50));
+
+    // 第2幕（1.18s〜2.32s）：黄金アストロラーベ魔法陣 & 3枚タロット召喚
+    introTimers.push(setTimeout(() => {
+      if (introAct1) {
+        introAct1.classList.remove('act-active');
+        introAct1.classList.add('act-leave');
+      }
+      if (introAct2) introAct2.classList.add('act-active');
+    }, 1180));
+
+    // 中央タロットカード『運命の輪』3Dめくり（1.78s）
+    introTimers.push(setTimeout(() => {
+      if (introTarotCenter) introTarotCenter.classList.add('card-reveal');
+    }, 1780));
+
+    // 夜空 → 夜明けオーロラ転調フラッシュ & 第3幕：澪登場（2.25s）
+    introTimers.push(setTimeout(() => {
+      if (introFlash) introFlash.classList.add('is-flashing');
+      introEl.classList.add('phase-dawn');
+      if (introAct2) {
+        introAct2.classList.remove('act-active');
+        introAct2.classList.add('act-leave');
+      }
+    }, 2250));
+
+    introTimers.push(setTimeout(() => {
+      if (introAct3) introAct3.classList.add('act-active');
+    }, 2420));
+
+    // 第4幕（4.20s）：本編ファーストビューへシームレス遷移
+    introTimers.push(setTimeout(finishIntro, OP_DURATION));
   }
+
+  if (introSkipBtn) {
+    introSkipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      finishIntro();
+    });
+  }
+  replayBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      startIntroMovie();
+    });
+  });
+
+  // ページ表示時に毎回フルOPムービーを再生
+  startIntroMovie();
 
   // =====================================================
   // 2. スクロール進捗バー & リアルタイムパララックス
