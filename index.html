@@ -59,7 +59,105 @@
     h1, h2, h3 { font-family: 'Noto Serif JP', serif; }
     .hand { font-family: 'Klee One', cursive; }
 
-    /* パステル背景のオーロラ演出 */
+    /* =========================================
+       オープニング演出（星扉イントロ）
+       ========================================= */
+    #mystic-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+            radial-gradient(circle at 50% 45%, rgba(255, 250, 240, 0.96) 0%, rgba(244, 234, 255, 0.98) 42%, rgba(232, 215, 252, 0.99) 100%);
+        transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+        cursor: pointer;
+    }
+    #mystic-intro.intro-exit {
+        opacity: 0;
+        transform: scale(1.08);
+        visibility: hidden;
+        pointer-events: none;
+    }
+    @keyframes introBurst {
+        0% { transform: scale(0.55); opacity: 0; }
+        55% { transform: scale(1.04); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes introRingExpand {
+        0% { transform: scale(0.4) rotate(0deg); opacity: 0; }
+        40% { opacity: 0.9; }
+        100% { transform: scale(1.15) rotate(120deg); opacity: 0.65; }
+    }
+    @keyframes introTextFade {
+        0% { opacity: 0; transform: translateY(10px); letter-spacing: 0.25em; }
+        100% { opacity: 1; transform: translateY(0); letter-spacing: 0.12em; }
+    }
+    .intro-emblem { animation: introBurst 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .intro-ring { animation: introRingExpand 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-title { animation: introTextFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+    .intro-sub { animation: introTextFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both; }
+
+    /* =========================================
+       ヒーロー登場シーケンス（イントロ明けに発火）
+       ========================================= */
+    .hero-stagger {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-visual-enter {
+        opacity: 0;
+        transform: translateY(24px) scale(0.92);
+        transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.hero-ready .hero-stagger,
+    body.hero-ready .hero-visual-enter {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    body.hero-ready .hero-delay-1 { transition-delay: 0.05s; }
+    body.hero-ready .hero-delay-2 { transition-delay: 0.16s; }
+    body.hero-ready .hero-delay-3 { transition-delay: 0.28s; }
+    body.hero-ready .hero-delay-4 { transition-delay: 0.40s; }
+    body.hero-ready .hero-delay-5 { transition-delay: 0.52s; }
+
+    /* =========================================
+       画面最上部の星座スクロールプログレスバー
+       ========================================= */
+    #scroll-progress-wrap {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        z-index: 60;
+        pointer-events: none;
+        background: rgba(139, 100, 214, 0.08);
+    }
+    #scroll-progress-bar {
+        position: relative;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #8b64d6 0%, #e57aa6 55%, #f4cf6a 100%);
+        box-shadow: 0 0 10px rgba(212, 155, 36, 0.65);
+        transition: width 0.08s linear;
+    }
+    #scroll-progress-bar::after {
+        content: "✦";
+        position: absolute;
+        right: -6px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 11px;
+        color: #d49b24;
+        text-shadow: 0 0 8px rgba(244, 207, 106, 0.95);
+    }
+
+    /* =========================================
+       背景オーロラ・基本アニメーション
+       ========================================= */
     .pastel-blob {
         position: absolute;
         border-radius: 50%;
@@ -67,18 +165,27 @@
         opacity: 0.55;
         z-index: -1;
         animation: pulseSoft 14s ease-in-out infinite alternate;
+        will-change: transform;
     }
     @keyframes pulseSoft {
         0% { transform: scale(1) translate(0, 0); opacity: 0.42; }
-        100% { transform: scale(1.1) translate(16px, -12px); opacity: 0.65; }
+        100% { transform: scale(1.1) translate(16px, -12px); opacity: 0.68; }
     }
     @keyframes floatSlow {
         0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-8px); }
+        50% { transform: translateY(-9px); }
+    }
+    @keyframes floatCardA {
+        0%, 100% { transform: translateY(0px) rotate(-10deg); }
+        50% { transform: translateY(-12px) rotate(-4deg); }
+    }
+    @keyframes floatCardB {
+        0%, 100% { transform: translateY(0px) rotate(11deg); }
+        50% { transform: translateY(-10px) rotate(6deg); }
     }
     @keyframes twinkle {
-        0%, 100% { opacity: 0.3; transform: scale(0.86) rotate(0deg); }
-        50% { opacity: 1; transform: scale(1.16) rotate(12deg); }
+        0%, 100% { opacity: 0.28; transform: scale(0.84) rotate(0deg); }
+        50% { opacity: 1; transform: scale(1.2) rotate(14deg); }
     }
     @keyframes spinSlow {
         0% { transform: rotate(0deg); }
@@ -89,92 +196,187 @@
         100% { transform: rotate(0deg); }
     }
     @keyframes ctaShimmer {
-        0%, 62% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
-        72% { opacity: 0.75; }
-        100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+        0%, 58% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+        70% { opacity: 0.85; }
+        100% { transform: translateX(270%) skewX(-24deg); opacity: 0; }
     }
     @keyframes cardSheen {
-        0%, 70% { transform: translateX(-160%) rotate(25deg); opacity: 0; }
-        82% { opacity: 0.55; }
+        0%, 66% { transform: translateX(-160%) rotate(25deg); opacity: 0; }
+        80% { opacity: 0.6; }
         100% { transform: translateX(220%) rotate(25deg); opacity: 0; }
     }
     @keyframes auraPulse {
-        0%, 100% { transform: scale(0.98); opacity: 0.45; }
-        50% { transform: scale(1.06); opacity: 0.8; }
+        0%, 100% { transform: scale(0.97); opacity: 0.48; }
+        50% { transform: scale(1.07); opacity: 0.85; }
     }
     @keyframes sparklePop {
-        0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 0; }
+        0% { transform: translate(-50%, -50%) scale(0.25) rotate(0deg); opacity: 0; }
         25% { opacity: 1; }
-        100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(65deg); opacity: 0; }
+        100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(70deg); opacity: 0; }
     }
-    .float-slow { animation: floatSlow 5s ease-in-out infinite; }
-    .twinkle { animation: twinkle 3.4s ease-in-out infinite; }
-    .spin-slow { animation: spinSlow 44s linear infinite; }
-    .spin-reverse { animation: spinReverse 60s linear infinite; }
-    .aura-pulse { animation: auraPulse 5.5s ease-in-out infinite; }
+    @keyframes typingBounce {
+        0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+        40% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes starGlow {
+        0%, 100% { filter: drop-shadow(0 0 2px rgba(212, 155, 36, 0.5)); transform: scale(1); }
+        50% { filter: drop-shadow(0 0 10px rgba(244, 207, 106, 0.95)); transform: scale(1.25); }
+    }
 
-    /* 澪カードの光沢シマー */
+    .float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
+    .float-card-a { animation: floatCardA 5.6s ease-in-out infinite; }
+    .float-card-b { animation: floatCardB 6.2s ease-in-out infinite; }
+    .twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+    .spin-slow { animation: spinSlow 40s linear infinite; }
+    .spin-reverse { animation: spinReverse 56s linear infinite; }
+    .aura-pulse { animation: auraPulse 5s ease-in-out infinite; }
+
+    /* 澪カードの3Dチルト＆光沢シマー */
+    .mio-tilt-stage { perspective: 1000px; }
+    .mio-tilt-inner {
+        transition: transform 0.25s ease-out;
+        transform-style: preserve-3d;
+    }
     .mio-card-sheen::after {
         content: "";
         position: absolute;
         inset: -35%;
         width: 48%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), rgba(255, 240, 196, 0.45), transparent);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), rgba(255, 240, 196, 0.5), transparent);
         pointer-events: none;
-        animation: cardSheen 6.5s ease-in-out infinite;
+        animation: cardSheen 5.8s ease-in-out infinite;
     }
 
-    /* スクロール連動のふんわり出現 */
-    .reveal-ready {
+    /* =========================================
+       スクロール連動リッチ出現バリエーション
+       ========================================= */
+    .anim-item {
         opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal-ready.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    /* カーソル・タップ時のキラキラ星 */
-    .cursor-sparkle {
-        position: fixed;
-        pointer-events: none;
-        z-index: 60;
-        line-height: 1;
-        user-select: none;
         will-change: transform, opacity;
-        animation: sparklePop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        text-shadow: 0 0 8px rgba(244, 207, 106, 0.85);
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .anim-item[data-anim="up"] { transform: translateY(30px); }
+    .anim-item[data-anim="left"] { transform: translateX(-34px); }
+    .anim-item[data-anim="right"] { transform: translateX(34px); }
+    .anim-item[data-anim="zoom"] { transform: scale(0.92) translateY(18px); }
+    .anim-item[data-anim="card-flip"] { transform: perspective(900px) rotateY(-18deg) translateY(26px) scale(0.95); }
+
+    .anim-item.is-visible {
+        opacity: 1;
+        transform: none;
     }
 
-    /* モーション軽減設定への配慮 */
-    @media (prefers-reduced-motion: reduce) {
-        .pastel-blob, .float-slow, .twinkle, .spin-slow, .spin-reverse, .aura-pulse,
-        .mio-card-sheen::after, .cta::after {
-            animation: none !important;
-        }
-        .reveal-ready {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-        }
+    /* =========================================
+       LINEチャット劇＆タロット3Dめくり演出
+       ========================================= */
+    .chat-step {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+        transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chat-step.chat-show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    .typing-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background: #8b64d6;
+        display: inline-block;
+        animation: typingBounce 1.1s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* タロット3Dカードフリップ */
+    .tarot-scene {
+        perspective: 700px;
+        width: 58px;
+        height: 82px;
+        margin: 0 auto;
+        cursor: pointer;
+    }
+    .tarot-card-3d {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: rotateY(180deg);
+    }
+    .tarot-card-3d.is-flipped {
+        transform: rotateY(0deg);
+    }
+    .tarot-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 0.55rem;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .tarot-front {
+        background: linear-gradient(180deg, #7f55d6 0%, #b98be8 55%, #e59bc1 100%);
+        border: 1.5px solid #f4cf6a;
+        color: #fff8dc;
+        box-shadow: 0 6px 16px rgba(139, 100, 214, 0.35), 0 0 14px rgba(244, 207, 106, 0.55);
+    }
+    .tarot-back {
+        transform: rotateY(180deg);
+        background: linear-gradient(135deg, #4b3175 0%, #6f4aa8 100%);
+        border: 1.5px solid rgba(244, 207, 106, 0.8);
+        color: #f4cf6a;
     }
 
-    /* ヒーローの星屑グラデーション */
+    /* =========================================
+       SVG運勢グラフのスクロール描画アニメーション
+       ========================================= */
+    .chart-line-path {
+        stroke-dasharray: 260;
+        stroke-dashoffset: 260;
+        transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chart-area-path {
+        opacity: 0;
+        transition: opacity 1.1s ease 0.45s;
+    }
+    .chart-dot {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0);
+        transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chart-drawn .chart-line-path { stroke-dashoffset: 0; }
+    .chart-drawn .chart-area-path { opacity: 1; }
+    .chart-drawn .chart-dot { opacity: 1; transform: scale(1); }
+    .chart-drawn .chart-star-peak { animation: starGlow 2.4s ease-in-out 1.4s infinite; }
+
+    /* =========================================
+       ヒーローの星屑グラデーション・カード・CTA
+       ========================================= */
     .hero-bg {
         background:
-            radial-gradient(circle at 18% 22%, rgba(236, 219, 255, 0.85) 0%, transparent 48%),
-            radial-gradient(circle at 82% 28%, rgba(254, 224, 239, 0.8) 0%, transparent 45%),
-            radial-gradient(circle at 60% 85%, rgba(255, 244, 212, 0.72) 0%, transparent 46%),
+            radial-gradient(circle at 18% 22%, rgba(236, 219, 255, 0.88) 0%, transparent 48%),
+            radial-gradient(circle at 82% 28%, rgba(254, 224, 239, 0.84) 0%, transparent 45%),
+            radial-gradient(circle at 60% 85%, rgba(255, 244, 212, 0.76) 0%, transparent 46%),
             linear-gradient(180deg, #faf6ff 0%, #fff9fc 55%, #fdfbff 100%);
     }
-
-    /* カード・ガラス表現 */
     .glass-card {
         background: rgba(255, 255, 255, 0.86);
         backdrop-filter: blur(12px);
         border: 1px solid rgba(167, 139, 220, 0.24);
         box-shadow: 0 10px 30px rgba(122, 92, 178, 0.07);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .glass-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 36px rgba(139, 100, 214, 0.14), 0 0 18px rgba(244, 207, 106, 0.22);
+        border-color: rgba(167, 139, 220, 0.55);
     }
     .glass-soft {
         background: rgba(255, 255, 255, 0.94);
@@ -212,14 +414,14 @@
         left: 0;
         width: 38%;
         height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
         pointer-events: none;
-        animation: ctaShimmer 4.6s ease-in-out infinite;
+        animation: ctaShimmer 4.2s ease-in-out infinite;
     }
     .cta:hover {
-        filter: brightness(1.05);
-        transform: translateY(-2px);
-        box-shadow: 0 14px 32px rgba(135, 92, 214, 0.42), 0 0 18px rgba(244, 207, 106, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        filter: brightness(1.06);
+        transform: translateY(-2px) scale(1.01);
+        box-shadow: 0 14px 34px rgba(135, 92, 214, 0.42), 0 0 20px rgba(244, 207, 106, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
     .cta:active { transform: scale(0.98); }
 
@@ -243,7 +445,7 @@
         font-size: 0.68rem;
     }
 
-    /* バッジ */
+    /* バッジ・吹き出し・スマホモック */
     .free-stamp {
         background: linear-gradient(135deg, #f8d4e4, #fde4ef);
         color: #a63464;
@@ -251,8 +453,6 @@
         font-weight: 700;
         border-radius: 9999px;
     }
-
-    /* お悩み吹き出し */
     .bubble {
         position: relative;
         background: #ffffff;
@@ -271,8 +471,6 @@
         border-bottom: 1px solid rgba(186, 159, 232, 0.38);
         transform: rotate(45deg);
     }
-
-    /* スマホモック枠 */
     .phone-frame {
         background: #ffffff;
         border: 7px solid #35274a;
@@ -281,20 +479,76 @@
         overflow: hidden;
     }
 
+    /* カーソル・タップ時のキラキラ星 */
+    .cursor-sparkle {
+        position: fixed;
+        pointer-events: none;
+        z-index: 65;
+        line-height: 1;
+        user-select: none;
+        will-change: transform, opacity;
+        animation: sparklePop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        text-shadow: 0 0 8px rgba(244, 207, 106, 0.85);
+    }
+
     /* セクション余白 */
     .sec { padding-top: 64px; padding-bottom: 64px; }
     @media (min-width: 768px) { .sec { padding-top: 92px; padding-bottom: 92px; } }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
+
+    /* モーション軽減設定への配慮 */
+    @media (prefers-reduced-motion: reduce) {
+        #mystic-intro { display: none !important; }
+        .pastel-blob, .float-slow, .float-card-a, .float-card-b, .twinkle,
+        .spin-slow, .spin-reverse, .aura-pulse, .mio-card-sheen::after, .cta::after {
+            animation: none !important;
+        }
+        .hero-stagger, .hero-visual-enter, .anim-item, .chat-step, .chart-area-path, .chart-dot {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+        .tarot-card-3d { transform: rotateY(0deg) !important; }
+        .chart-line-path { stroke-dashoffset: 0 !important; }
+    }
 </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden pb-24 md:pb-0">
 
-<!-- 背景のふんわりパステルオーロラ -->
+<!-- オープニング演出（着いた瞬間のキャッチーな星扉イントロ） -->
+<div id="mystic-intro" role="presentation" aria-hidden="true">
+  <div class="relative flex flex-col items-center text-center px-6">
+    <!-- 広がる星座魔法陣リング -->
+    <div class="relative flex items-center justify-center mb-5">
+      <svg class="intro-ring w-48 h-48 sm:w-56 sm:h-56 pointer-events-none" viewBox="0 0 220 220" fill="none">
+        <circle cx="110" cy="110" r="102" stroke="#d49b24" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 6"/>
+        <circle cx="110" cy="110" r="88" stroke="#a78bfa" stroke-opacity="0.42" stroke-width="1"/>
+        <path d="M110 2L113 12L123 15L113 18L110 28L107 18L97 15L107 12L110 2Z" fill="#eab308"/>
+        <path d="M110 192L112.5 200L120.5 202.5L112.5 205L110 213L107.5 205L99.5 202.5L107.5 200L110 192Z" fill="#c084fc"/>
+        <circle cx="212" cy="110" r="3" fill="#e57aa6"/>
+        <circle cx="8" cy="110" r="3" fill="#d49b24"/>
+      </svg>
+      <!-- 中央の澪エンブレム -->
+      <div class="intro-emblem absolute p-1.5 rounded-full bg-gradient-to-tr from-purple-300 via-pink-200 to-amber-200 shadow-[0_0_40px_rgba(167,139,250,0.45)]">
+        <img src="static/lp/mio-avatar.png" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-white">
+      </div>
+    </div>
+    <p class="intro-title font-headline text-xl sm:text-2xl font-bold accent-gradient">✦ 星のヒント ✦</p>
+    <p class="intro-sub hand text-xs sm:text-sm text-ink-soft mt-1.5">AI占い師 澪が、今日のあなたを照らします</p>
+  </div>
+</div>
+
+<!-- 画面最上部の星座スクロールプログレスバー -->
+<div id="scroll-progress-wrap" aria-hidden="true">
+  <div id="scroll-progress-bar"></div>
+</div>
+
+<!-- 背景のふんわりパステルオーロラ（スクロールでパララックス） -->
 <div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
-  <div class="pastel-blob bg-purple-200 w-[55vw] h-[55vw] top-[-15%] left-[-12%]"></div>
-  <div class="pastel-blob bg-pink-200 w-[45vw] h-[45vw] top-[35%] right-[-14%]"></div>
-  <div class="pastel-blob bg-amber-100 w-[42vw] h-[42vw] bottom-[-8%] left-[8%]"></div>
+  <div data-parallax="0.06" class="pastel-blob bg-purple-200 w-[55vw] h-[55vw] top-[-15%] left-[-12%]"></div>
+  <div data-parallax="-0.05" class="pastel-blob bg-pink-200 w-[45vw] h-[45vw] top-[35%] right-[-14%]"></div>
+  <div data-parallax="0.04" class="pastel-blob bg-amber-100 w-[42vw] h-[42vw] bottom-[-8%] left-[8%]"></div>
 </div>
 
 <!-- 画面全体に舞う神秘的な星屑・流れ星キャンバス -->
@@ -304,7 +558,7 @@
 <header class="fixed top-0 w-full z-50 bg-white/85 backdrop-blur-md border-b border-purple-100/90">
   <div class="flex justify-between items-center px-margin-mobile md:px-gutter max-w-container-max mx-auto h-14 md:h-16">
     <a href="#" class="flex items-center gap-2.5 group">
-      <img src="static/lp/mio-avatar.png" alt="AI占い師 澪" class="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover ring-2 ring-purple-200 shadow-sm">
+      <img src="static/lp/mio-avatar.png" alt="AI占い師 澪" class="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover ring-2 ring-purple-200 shadow-sm group-hover:scale-105 transition-transform">
       <span class="font-headline text-lg md:text-xl text-ink font-bold tracking-tight">星のヒント</span>
     </a>
     <nav class="hidden md:flex gap-6 items-center text-sm font-medium">
@@ -323,36 +577,36 @@
 
   <!-- ファーストビュー（ヒーロー） -->
   <section class="hero-bg relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24 px-margin-mobile md:px-gutter">
-    <!-- さりげない星・星座の装飾SVG -->
-    <svg class="absolute top-8 right-6 md:right-16 w-28 h-28 text-amber-300/60 pointer-events-none twinkle" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <!-- パララックス対応の星・月・星座SVG -->
+    <svg data-parallax="-0.08" class="absolute top-8 right-6 md:right-16 w-28 h-28 text-amber-300/65 pointer-events-none twinkle" viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <path d="M60 12L64 46L98 50L64 54L60 88L56 54L22 50L56 46L60 12Z" fill="currentColor"/>
       <circle cx="96" cy="24" r="3" fill="#c084fc"/>
       <circle cx="24" cy="86" r="2.5" fill="#f4a8c7"/>
     </svg>
-    <svg class="absolute bottom-14 left-4 md:left-12 w-24 h-24 text-purple-300/50 pointer-events-none twinkle" style="animation-delay:1.4s" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <svg data-parallax="0.07" class="absolute bottom-14 left-4 md:left-12 w-24 h-24 text-purple-300/55 pointer-events-none twinkle" style="animation-delay:1.4s" viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <path d="M58 18C41 21 29 36 31 53C33 70 48 82 65 80C53 74 46 62 47 48C48 35 52 25 58 18Z" fill="currentColor"/>
       <circle cx="72" cy="34" r="2.5" fill="#eab308"/>
     </svg>
 
     <div class="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center relative z-10">
-      <!-- 左側：キャッチコピーとCTA -->
+      <!-- 左側：キャッチコピーとCTA（時間差登場） -->
       <div class="md:col-span-7 text-center md:text-left space-y-5 md:space-y-6 order-2 md:order-1">
-        <div class="inline-flex items-center gap-2 bg-white/85 border border-purple-200/80 rounded-full px-3.5 py-1.5 shadow-sm">
-          <span class="text-gold text-xs">✦</span>
+        <div class="hero-stagger hero-delay-1 inline-flex items-center gap-2 bg-white/88 border border-purple-200/80 rounded-full px-3.5 py-1.5 shadow-sm">
+          <span class="text-gold text-xs twinkle">✦</span>
           <span class="hand text-lavender-deep text-xs md:text-sm font-semibold">その迷い、ひとりで抱えないで。</span>
         </div>
 
-        <h1 class="text-[2.25rem] leading-[1.28] md:text-[3.5rem] md:leading-[1.2] font-bold text-ink tracking-tight">
+        <h1 class="hero-stagger hero-delay-2 text-[2.25rem] leading-[1.28] md:text-[3.5rem] md:leading-[1.2] font-bold text-ink tracking-tight">
           あなたの毎日に、<br><span class="accent-gradient">星のヒント</span>を。
         </h1>
 
-        <p class="text-ink-soft text-sm md:text-[17px] leading-relaxed max-w-xl mx-auto md:mx-0">
+        <p class="hero-stagger hero-delay-3 text-ink-soft text-sm md:text-[17px] leading-relaxed max-w-xl mx-auto md:mx-0">
           恋も、仕事も、これからのことも。<br>
           LINEを開けば、AI占い師『澪（みお）』がそっと寄り添い、<br class="hidden md:block">
           今のあなたに必要な答えをやさしく照らします。
         </p>
 
-        <div class="pt-1 flex flex-col items-center md:items-start gap-3">
+        <div class="hero-stagger hero-delay-4 pt-1 flex flex-col items-center md:items-start gap-3">
           <a class="cta font-bold py-4 px-8 md:px-11 rounded-full text-base md:text-lg inline-flex items-center gap-2.5 w-full max-w-xs md:max-w-none md:w-auto justify-center" href="https://lin.ee/OBc87Mb">
             <img src="static/lp/mio-avatar.png" alt="" class="w-6 h-6 rounded-full object-cover ring-2 ring-white/80">
             <span>無料で澪に相談する</span>
@@ -365,55 +619,65 @@
         </div>
       </div>
 
-      <!-- 右側：新しい「澪」メインビジュアル -->
+      <!-- 右側：新しい「澪」メインビジュアル（魔法陣＋浮遊タロット＋3Dチルト） -->
       <div class="md:col-span-5 flex justify-center order-1 md:order-2">
-        <div class="relative w-full max-w-[300px] sm:max-w-[360px] md:max-w-[420px]">
-          <!-- ゆっくり回転する神秘的な星座魔法陣リング -->
-          <svg class="absolute -inset-9 sm:-inset-12 w-[calc(100%+4.5rem)] sm:w-[calc(100%+6rem)] h-[calc(100%+4.5rem)] sm:h-[calc(100%+6rem)] pointer-events-none spin-slow opacity-70" viewBox="0 0 400 400" fill="none" aria-hidden="true">
-            <circle cx="200" cy="200" r="186" stroke="#d49b24" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 7"/>
-            <circle cx="200" cy="200" r="172" stroke="#a78bfa" stroke-opacity="0.28" stroke-width="1"/>
-            <path d="M200 8L203 18L213 21L203 24L200 34L197 24L187 21L197 18L200 8Z" fill="#eab308" fill-opacity="0.85"/>
-            <path d="M200 366L202.5 373.5L210 376L202.5 378.5L200 386L197.5 378.5L190 376L197.5 373.5L200 366Z" fill="#c084fc" fill-opacity="0.75"/>
-            <circle cx="386" cy="200" r="3.5" fill="#e57aa6" fill-opacity="0.8"/>
-            <circle cx="14" cy="200" r="3.5" fill="#d49b24" fill-opacity="0.75"/>
-            <circle cx="332" cy="68" r="2.5" fill="#a78bfa"/>
-            <circle cx="68" cy="332" r="2.5" fill="#f4cf6a"/>
-          </svg>
-          <svg class="absolute -inset-5 sm:-inset-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] h-[calc(100%+2.5rem)] sm:h-[calc(100%+3.5rem)] pointer-events-none spin-reverse opacity-55" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-            <circle cx="180" cy="180" r="168" stroke="#e57aa6" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 10"/>
-            <path d="M312 88C304 90 299 98 301 106C303 114 311 119 319 117C313 114 310 108 310 101C310 96 311 91 312 88Z" fill="#d49b24" fill-opacity="0.7"/>
-          </svg>
+        <div class="hero-visual-enter hero-delay-1 mio-tilt-stage relative w-full max-w-[300px] sm:max-w-[360px] md:max-w-[420px]">
+          <div id="mio-hero-tilt" class="mio-tilt-inner relative">
+            <!-- ゆっくり回転する神秘的な星座魔法陣リング（二重） -->
+            <svg class="absolute -inset-9 sm:-inset-12 w-[calc(100%+4.5rem)] sm:w-[calc(100%+6rem)] h-[calc(100%+4.5rem)] sm:h-[calc(100%+6rem)] pointer-events-none spin-slow opacity-75" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+              <circle cx="200" cy="200" r="186" stroke="#d49b24" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="4 7"/>
+              <circle cx="200" cy="200" r="172" stroke="#a78bfa" stroke-opacity="0.32" stroke-width="1"/>
+              <path d="M200 8L203 18L213 21L203 24L200 34L197 24L187 21L197 18L200 8Z" fill="#eab308" fill-opacity="0.9"/>
+              <path d="M200 366L202.5 373.5L210 376L202.5 378.5L200 386L197.5 378.5L190 376L197.5 373.5L200 366Z" fill="#c084fc" fill-opacity="0.8"/>
+              <circle cx="386" cy="200" r="3.5" fill="#e57aa6" fill-opacity="0.85"/>
+              <circle cx="14" cy="200" r="3.5" fill="#d49b24" fill-opacity="0.8"/>
+              <circle cx="332" cy="68" r="2.5" fill="#a78bfa"/>
+              <circle cx="68" cy="332" r="2.5" fill="#f4cf6a"/>
+            </svg>
+            <svg class="absolute -inset-5 sm:-inset-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] h-[calc(100%+2.5rem)] sm:h-[calc(100%+3.5rem)] pointer-events-none spin-reverse opacity-60" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+              <circle cx="180" cy="180" r="168" stroke="#e57aa6" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 10"/>
+              <path d="M312 88C304 90 299 98 301 106C303 114 311 119 319 117C313 114 310 108 310 101C310 96 311 91 312 88Z" fill="#d49b24" fill-opacity="0.75"/>
+            </svg>
 
-          <!-- 背景のやわらかな発光オーラ -->
-          <div class="aura-pulse absolute -inset-4 rounded-[2.8rem] bg-gradient-to-tr from-purple-300/50 via-pink-200/50 to-amber-200/55 blur-2xl"></div>
+            <!-- 背景のやわらかな発光オーラ -->
+            <div class="aura-pulse absolute -inset-4 rounded-[2.8rem] bg-gradient-to-tr from-purple-300/55 via-pink-200/55 to-amber-200/60 blur-2xl"></div>
 
-          <!-- 瞬くキラキラ星（四隅） -->
-          <span class="twinkle absolute -top-5 right-6 text-amber-400 text-xl pointer-events-none select-none z-20" style="animation-delay:0.2s">✦</span>
-          <span class="twinkle absolute top-12 -right-5 text-purple-400 text-sm pointer-events-none select-none z-20" style="animation-delay:1.1s">✧</span>
-          <span class="twinkle absolute bottom-14 -left-5 text-pink-400 text-base pointer-events-none select-none z-20" style="animation-delay:1.8s">✦</span>
-          <span class="twinkle absolute -bottom-5 left-12 text-amber-400 text-sm pointer-events-none select-none z-20" style="animation-delay:2.4s">✦</span>
-
-          <!-- 澪イラストカード -->
-          <div class="relative rounded-[2.2rem] p-2 bg-white/92 border border-purple-200/90 shadow-[0_20px_50px_rgba(128,94,196,0.2)]">
-            <div class="mio-card-sheen relative rounded-[1.8rem] overflow-hidden aspect-square">
-              <img src="static/lp/mio.png" alt="AI占い師 澪（みお）" class="w-full h-full object-cover">
+            <!-- 宙に浮遊するミニタロットカード装飾（PC/タブレット） -->
+            <div class="hidden sm:flex float-card-a absolute -left-8 bottom-12 w-12 h-16 rounded-lg bg-gradient-to-b from-[#7f55d6] to-[#be92ea] border border-amber-300 shadow-lg items-center justify-center text-amber-100 pointer-events-none z-20" aria-hidden="true">
+              <span class="text-lg">☽</span>
+            </div>
+            <div class="hidden sm:flex float-card-b absolute -right-7 top-16 w-11 h-15 py-2 rounded-lg bg-gradient-to-b from-[#e08bb8] to-[#9b72e0] border border-amber-200 shadow-lg items-center justify-center text-amber-100 pointer-events-none z-20" aria-hidden="true">
+              <span class="text-base">✦</span>
             </div>
 
-            <!-- 左上フローティング吹き出し -->
-            <div class="float-slow absolute -top-3 -left-2 sm:-left-5 bg-white/95 backdrop-blur-sm border border-purple-200/80 rounded-2xl px-3.5 py-2 shadow-lg z-20">
-              <p class="hand text-xs sm:text-sm text-ink font-semibold whitespace-nowrap">
-                こんにちは、澪です <span class="text-gold">✦</span>
-              </p>
-            </div>
+            <!-- 瞬くキラキラ星（四隅） -->
+            <span class="twinkle absolute -top-5 right-6 text-amber-400 text-xl pointer-events-none select-none z-20" style="animation-delay:0.2s">✦</span>
+            <span class="twinkle absolute top-12 -right-5 text-purple-400 text-sm pointer-events-none select-none z-20" style="animation-delay:1.1s">✧</span>
+            <span class="twinkle absolute bottom-14 -left-5 text-pink-400 text-base pointer-events-none select-none z-20" style="animation-delay:1.8s">✦</span>
+            <span class="twinkle absolute -bottom-5 left-12 text-amber-400 text-sm pointer-events-none select-none z-20" style="animation-delay:2.4s">✦</span>
 
-            <!-- 右下プロフィールタグ -->
-            <div class="absolute -bottom-3 -right-2 sm:-right-4 bg-white/95 backdrop-blur-sm border border-amber-200/90 rounded-2xl px-4 py-2 shadow-lg flex items-center gap-2.5 z-20">
-              <div class="w-8 h-8 rounded-full bg-lavender-soft flex items-center justify-center text-lavender">
-                <span class="material-symbols-outlined text-lg">auto_awesome</span>
+            <!-- 澪イラストカード -->
+            <div class="relative rounded-[2.2rem] p-2 bg-white/94 border border-purple-200/90 shadow-[0_22px_54px_rgba(128,94,196,0.22)]">
+              <div class="mio-card-sheen relative rounded-[1.8rem] overflow-hidden aspect-square">
+                <img src="static/lp/mio.png" alt="AI占い師 澪（みお）" class="w-full h-full object-cover">
               </div>
-              <div class="text-left">
-                <p class="text-[10px] text-ink-muted leading-none">AI占い師</p>
-                <p class="text-xs sm:text-sm font-bold text-ink">澪（みお）</p>
+
+              <!-- 左上フローティング吹き出し -->
+              <div class="hero-stagger hero-delay-5 float-slow absolute -top-3 -left-2 sm:-left-5 bg-white/95 backdrop-blur-sm border border-purple-200/80 rounded-2xl px-3.5 py-2 shadow-lg z-20">
+                <p class="hand text-xs sm:text-sm text-ink font-semibold whitespace-nowrap">
+                  こんにちは、澪です <span class="text-gold">✦</span>
+                </p>
+              </div>
+
+              <!-- 右下プロフィールタグ -->
+              <div class="hero-stagger hero-delay-5 absolute -bottom-3 -right-2 sm:-right-4 bg-white/95 backdrop-blur-sm border border-amber-200/90 rounded-2xl px-4 py-2 shadow-lg flex items-center gap-2.5 z-20">
+                <div class="w-8 h-8 rounded-full bg-lavender-soft flex items-center justify-center text-lavender">
+                  <span class="material-symbols-outlined text-lg">auto_awesome</span>
+                </div>
+                <div class="text-left">
+                  <p class="text-[10px] text-ink-muted leading-none">AI占い師</p>
+                  <p class="text-xs sm:text-sm font-bold text-ink">澪（みお）</p>
+                </div>
               </div>
             </div>
           </div>
@@ -422,15 +686,15 @@
     </div>
   </section>
 
-  <!-- 安心・実績バー -->
+  <!-- 安心・実績バー（カウントアップ演出付き） -->
   <section class="px-margin-mobile md:px-gutter -mt-6 relative z-20">
-    <div class="max-w-container-max mx-auto glass-soft rounded-2xl py-5 px-3 grid grid-cols-4 gap-2 text-center">
+    <div id="kpi-bar" class="anim-item max-w-container-max mx-auto glass-soft rounded-2xl py-5 px-3 grid grid-cols-4 gap-2 text-center" data-anim="up">
       <div>
-        <div class="text-xl md:text-3xl font-headline font-bold accent-gradient">7<span class="text-xs md:text-sm">種</span></div>
+        <div class="text-xl md:text-3xl font-headline font-bold accent-gradient"><span class="count-num" data-target="7">7</span><span class="text-xs md:text-sm">種</span></div>
         <p class="text-[10px] md:text-xs text-ink-soft mt-1">本格占術</p>
       </div>
       <div class="border-l border-purple-100">
-        <div class="text-xl md:text-3xl font-headline font-bold accent-gradient">24<span class="text-xs md:text-sm">h</span></div>
+        <div class="text-xl md:text-3xl font-headline font-bold accent-gradient"><span class="count-num" data-target="24">24</span><span class="text-xs md:text-sm">h</span></div>
         <p class="text-[10px] md:text-xs text-ink-soft mt-1">いつでも相談</p>
       </div>
       <div class="border-l border-purple-100">
@@ -447,14 +711,14 @@
   <!-- 占い師 澪からのメッセージ -->
   <section class="sec px-margin-mobile md:px-gutter" id="letter">
     <div class="max-w-3xl mx-auto">
-      <div class="glass-soft rounded-[2rem] p-7 md:p-12 relative overflow-hidden border border-purple-200/70">
+      <div class="anim-item glass-soft rounded-[2rem] p-7 md:p-12 relative overflow-hidden border border-purple-200/70" data-anim="zoom">
         <!-- 便箋風の右上装飾 -->
         <div class="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-purple-100/70 via-pink-50/50 to-transparent rounded-bl-full pointer-events-none"></div>
         <div class="flex flex-col md:flex-row items-center gap-6 md:gap-10 relative z-10">
           <div class="relative shrink-0">
             <!-- 回転する細い星リング -->
-            <svg class="absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)] pointer-events-none spin-slow opacity-70" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-              <circle cx="90" cy="90" r="84" stroke="#d49b24" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 6"/>
+            <svg class="absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)] pointer-events-none spin-slow opacity-75" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+              <circle cx="90" cy="90" r="84" stroke="#d49b24" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="3 6"/>
               <circle cx="90" cy="6" r="2.8" fill="#eab308"/>
               <circle cx="90" cy="174" r="2.2" fill="#c084fc"/>
             </svg>
@@ -480,60 +744,60 @@
     </div>
   </section>
 
-  <!-- こんな夜、ありませんか？ -->
+  <!-- こんな夜、ありませんか？（左右からリズミカルに飛び出す吹き出し） -->
   <section class="sec px-margin-mobile md:px-gutter bg-lavender-soft/65">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">こんな夜、ありませんか？</p>
         <h2 class="text-2xl md:text-4xl font-bold leading-snug text-ink">眠れない夜、<br class="md:hidden">こんなこと考えていませんか？</h2>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-7 max-w-2xl mx-auto">
-        <div class="bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium">「彼（彼女）の気持ちが、分からない…」</div>
-        <div class="bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium sm:mt-6">「この仕事、続けていいのかな」</div>
-        <div class="bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium">「最近、なんだかツイてない気がする」</div>
-        <div class="bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium sm:mt-6">「本音を話せる相手が、いない」</div>
+        <div class="anim-item bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium" data-anim="left" data-delay="0">「彼（彼女）の気持ちが、分からない…」</div>
+        <div class="anim-item bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium sm:mt-6" data-anim="right" data-delay="120">「この仕事、続けていいのかな」</div>
+        <div class="anim-item bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium" data-anim="left" data-delay="220">「最近、なんだかツイてない気がする」</div>
+        <div class="anim-item bubble rounded-2xl p-5 text-sm md:text-base text-ink font-medium sm:mt-6" data-anim="right" data-delay="320">「本音を話せる相手が、いない」</div>
       </div>
-      <div class="mt-10 md:mt-14 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <div class="anim-item mt-10 md:mt-14 flex flex-col sm:flex-row items-center justify-center gap-3" data-anim="zoom" data-delay="150">
         <img src="static/lp/mio-avatar.png" alt="澪" class="w-11 h-11 rounded-full object-cover ring-2 ring-purple-200 shadow-sm">
         <p class="hand text-center text-lg md:text-2xl text-lavender-deep font-semibold">大丈夫。その気持ち、澪に話してみませんか？</p>
       </div>
     </div>
   </section>
 
-  <!-- 相談できる悩みカテゴリ -->
+  <!-- 相談できる悩みカテゴリ（カードフリップ連続出現） -->
   <section class="sec px-margin-mobile md:px-gutter" id="worry">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">どんな悩みでも</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">その悩み、『澪』に相談できます。</h2>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-3.5 md:gap-6">
-        <div class="glass-card rounded-2xl p-5 md:p-6 space-y-2 hover:-translate-y-1 hover:border-rose/50 transition-all">
+        <div class="anim-item glass-card rounded-2xl p-5 md:p-6 space-y-2" data-anim="card-flip" data-delay="0">
           <div class="w-11 h-11 rounded-xl bg-rose-soft flex items-center justify-center text-2xl">💗</div>
           <h3 class="text-base md:text-lg font-bold text-ink">恋愛・結婚</h3>
           <p class="text-[11px] md:text-xs text-ink-soft leading-relaxed">片思い、復縁、相手の気持ち、結婚のタイミング。</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 md:p-6 space-y-2 hover:-translate-y-1 hover:border-purple-300 transition-all">
+        <div class="anim-item glass-card rounded-2xl p-5 md:p-6 space-y-2" data-anim="card-flip" data-delay="80">
           <div class="w-11 h-11 rounded-xl bg-lavender-soft flex items-center justify-center text-2xl">💼</div>
           <h3 class="text-base md:text-lg font-bold text-ink">仕事・転職</h3>
           <p class="text-[11px] md:text-xs text-ink-soft leading-relaxed">キャリアの選択、転職の時期、職場の人間関係。</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 md:p-6 space-y-2 hover:-translate-y-1 hover:border-amber-300 transition-all">
+        <div class="anim-item glass-card rounded-2xl p-5 md:p-6 space-y-2" data-anim="card-flip" data-delay="160">
           <div class="w-11 h-11 rounded-xl bg-gold-soft flex items-center justify-center text-2xl">💰</div>
           <h3 class="text-base md:text-lg font-bold text-ink">金運・お金</h3>
           <p class="text-[11px] md:text-xs text-ink-soft leading-relaxed">お金の流れ、金運アップ、大きな決断の後押し。</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 md:p-6 space-y-2 hover:-translate-y-1 hover:border-purple-300 transition-all">
+        <div class="anim-item glass-card rounded-2xl p-5 md:p-6 space-y-2" data-anim="card-flip" data-delay="240">
           <div class="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center text-2xl">🤝</div>
           <h3 class="text-base md:text-lg font-bold text-ink">人間関係</h3>
           <p class="text-[11px] md:text-xs text-ink-soft leading-relaxed">家族、友人、職場。こじれた関係の糸口を探します。</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 md:p-6 space-y-2 hover:-translate-y-1 hover:border-emerald-300 transition-all">
+        <div class="anim-item glass-card rounded-2xl p-5 md:p-6 space-y-2" data-anim="card-flip" data-delay="320">
           <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl">🩺</div>
           <h3 class="text-base md:text-lg font-bold text-ink">健康・体調</h3>
           <p class="text-[11px] md:text-xs text-ink-soft leading-relaxed">心と体のバランス、日々を整えるヒント。</p>
         </div>
-        <div class="glass-card rounded-2xl p-5 md:p-6 space-y-2 hover:-translate-y-1 hover:border-amber-300 transition-all">
+        <div class="anim-item glass-card rounded-2xl p-5 md:p-6 space-y-2" data-anim="card-flip" data-delay="400">
           <div class="w-11 h-11 rounded-xl bg-lavender-soft flex items-center justify-center text-2xl">🌙</div>
           <h3 class="text-base md:text-lg font-bold text-ink">今日の総合運</h3>
           <p class="text-[11px] md:text-xs text-ink-soft leading-relaxed">今日一日をどう過ごす？ 毎朝の習慣にも。</p>
@@ -542,13 +806,12 @@
     </div>
   </section>
 
-  <!-- 7つの本格占術 -->
+  <!-- 7つの本格占術（タロットを並べるような連続フリップ出現） -->
   <section class="sec px-margin-mobile md:px-gutter bg-lavender-soft/65" id="methods">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-12 space-y-3">
-        <!-- パステルテーマ調和の三日月・星エンブレム -->
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-white border border-purple-200/80 shadow-md flex items-center justify-center">
-          <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <div class="anim-item text-center mb-10 md:mb-12 space-y-3" data-anim="up">
+        <div class="relative w-16 h-16 mx-auto rounded-2xl bg-white border border-purple-200/80 shadow-md flex items-center justify-center">
+          <svg class="w-9 h-9 float-slow" viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <path d="M29 10C20.5 11.5 14.5 19.2 15.6 27.8C16.7 36.4 24.4 42.4 33 41.3C27 38.2 23.3 32 23.8 25C24.3 18.6 26.2 13.5 29 10Z" fill="#d49b24" fill-opacity="0.22" stroke="#d49b24" stroke-width="2" stroke-linejoin="round"/>
             <path d="M35 12L36.3 16.2L40.5 17.5L36.3 18.8L35 23L33.7 18.8L29.5 17.5L33.7 16.2L35 12Z" fill="#8b64d6"/>
             <circle cx="14" cy="14" r="2" fill="#e57aa6"/>
@@ -559,42 +822,42 @@
         <p class="text-ink-soft text-sm md:text-base">迷ったら「おまかせ」でOK。テーマに合う占術を澪が選びます。</p>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="0">
           <span class="w-11 h-11 rounded-full bg-lavender-soft flex items-center justify-center text-2xl">🔮</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">タロット</span>
           <p class="text-[11px] text-ink-soft">今の状況と心を読む</p>
         </div>
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="65">
           <span class="w-11 h-11 rounded-full bg-indigo-50 flex items-center justify-center text-2xl">♒</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">西洋占星術</span>
           <p class="text-[11px] text-ink-soft">星が導く運勢</p>
         </div>
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="130">
           <span class="w-11 h-11 rounded-full bg-gold-soft flex items-center justify-center text-2xl">🔢</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">数秘術</span>
           <p class="text-[11px] text-ink-soft">数字が示す本質</p>
         </div>
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="195">
           <span class="w-11 h-11 rounded-full bg-lavender-soft flex items-center justify-center text-2xl">☯</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">四柱推命</span>
           <p class="text-[11px] text-ink-soft">運命の流れ</p>
         </div>
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="260">
           <span class="w-11 h-11 rounded-full bg-sky-50 flex items-center justify-center text-2xl">🧭</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">九星気学</span>
           <p class="text-[11px] text-ink-soft">本命星で見る気質</p>
         </div>
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="325">
           <span class="w-11 h-11 rounded-full bg-rose-soft flex items-center justify-center text-2xl">🐾</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">干支どうぶつ占い</span>
           <p class="text-[11px] text-ink-soft">あなたのキャラ</p>
         </div>
-        <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center gap-1.5" data-anim="card-flip" data-delay="390">
           <span class="w-11 h-11 rounded-full bg-pink-50 flex items-center justify-center text-2xl">🩸</span>
           <span class="text-ink font-bold text-xs md:text-sm mt-1">血液型相性診断</span>
           <p class="text-[11px] text-ink-soft">相手との相性</p>
         </div>
-        <div class="rounded-2xl p-4 md:p-5 flex flex-col items-center text-center justify-center gap-1.5 bg-gradient-to-br from-purple-50 via-white to-pink-50 border-2 border-rose/45 shadow-md">
+        <div class="anim-item glass-card rounded-2xl p-4 md:p-5 flex flex-col items-center text-center justify-center gap-1.5 bg-gradient-to-br from-purple-50 via-white to-pink-50 border-2 border-rose/45 shadow-md" data-anim="card-flip" data-delay="455">
           <img src="static/lp/mio-avatar.png" alt="澪" class="w-11 h-11 rounded-full object-cover ring-2 ring-rose/40">
           <span class="text-rose font-bold text-xs md:text-sm mt-1">おまかせ</span>
           <p class="text-[11px] text-ink-soft">澪が自動で選ぶ</p>
@@ -603,18 +866,18 @@
     </div>
   </section>
 
-  <!-- LINEでの鑑定イメージ（文字崩れゼロの日本語スマホUIモック） -->
-  <section class="sec px-margin-mobile md:px-gutter">
+  <!-- LINEでの鑑定イメージ（スクロール連動チャット再生＋タロット3Dめくり） -->
+  <section class="sec px-margin-mobile md:px-gutter" id="chat-demo-section">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">たとえば、こんなふうに</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">あなただけの言葉が、届きます。</h2>
       </div>
 
       <div class="flex flex-col md:flex-row items-center gap-8 md:gap-14">
-        <!-- 左側：本物そっくりのLINEトーク画面スマホモック -->
-        <div class="w-full max-w-[290px] mx-auto md:mx-0 shrink-0">
-          <div class="phone-frame">
+        <!-- 左側：スクロールで会話が進み、タロットが3D回転してめくれるスマホモック -->
+        <div class="anim-item w-full max-w-[290px] mx-auto md:mx-0 shrink-0" data-anim="left">
+          <div id="line-chat-phone" class="phone-frame">
             <!-- ステータスバー -->
             <div class="bg-[#7b5dc7] text-white px-5 pt-2.5 pb-1 flex justify-between items-center text-[10px] font-medium">
               <span>9:41</span>
@@ -639,35 +902,56 @@
             </div>
 
             <!-- トーク本体 -->
-            <div class="bg-[#f2effa] p-3 space-y-2.5 text-[11px]">
-              <div class="text-center">
-                <span class="inline-block bg-purple-900/10 text-ink-soft text-[9px] px-2.5 py-0.5 rounded-full">今日</span>
-              </div>
-
-              <!-- ユーザー発言 -->
-              <div class="flex justify-end items-end gap-1">
-                <span class="text-[9px] text-ink-muted">既読 21:14</span>
-                <div class="bg-[#a5e69a] text-[#1c3318] rounded-2xl rounded-tr-sm px-3 py-2 max-w-[78%] shadow-sm leading-snug">
-                  転職しようか、迷っていて…
+            <div class="bg-[#f2effa] p-3 space-y-2.5 text-[11px] min-h-[320px] flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <div class="text-center">
+                  <span class="inline-block bg-purple-900/10 text-ink-soft text-[9px] px-2.5 py-0.5 rounded-full">今日</span>
                 </div>
-              </div>
 
-              <!-- 澪のカード提示 -->
-              <div class="flex items-start gap-1.5">
-                <img src="static/lp/mio-avatar.png" alt="澪" class="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-purple-200">
-                <div class="space-y-1.5 max-w-[82%]">
-                  <div class="bg-white text-ink rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm leading-snug">
-                    ご相談ありがとうございます✨<br>タロットを1枚引いてみましたよ。
+                <!-- ステップ1：ユーザー発言 -->
+                <div id="chat-step-1" class="chat-step flex justify-end items-end gap-1">
+                  <span class="text-[9px] text-ink-muted">既読 21:14</span>
+                  <div class="bg-[#a5e69a] text-[#1c3318] rounded-2xl rounded-tr-sm px-3 py-2 max-w-[78%] shadow-sm leading-snug">
+                    転職しようか、迷っていて…
                   </div>
-                  <!-- タロット結果カード -->
-                  <div class="bg-gradient-to-b from-[#faf6ff] to-white border border-purple-200 rounded-xl p-2.5 shadow-sm text-center space-y-1">
-                    <div class="text-[9px] font-bold text-lavender tracking-wider">TAROT READING</div>
-                    <div class="w-12 h-16 mx-auto rounded-lg bg-gradient-to-b from-[#8b64d6] to-[#c497e8] border border-amber-300 flex flex-col items-center justify-center text-amber-100 shadow-inner">
-                      <span class="text-base">☸</span>
-                      <span class="text-[8px] mt-0.5">Ⅹ</span>
+                </div>
+
+                <!-- ステップ2：入力中インジケーター（返信表示後に自動で隠れる） -->
+                <div id="chat-typing" class="hidden flex items-center gap-1.5">
+                  <img src="static/lp/mio-avatar.png" alt="" class="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-purple-200">
+                  <div class="bg-white rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm flex items-center gap-1.5">
+                    <span class="text-[10px] text-lavender font-medium">鑑定中</span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                  </div>
+                </div>
+
+                <!-- ステップ3：澪の返信＆3Dめくりタロットカード -->
+                <div id="chat-step-2" class="chat-step flex items-start gap-1.5">
+                  <img src="static/lp/mio-avatar.png" alt="澪" class="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-purple-200">
+                  <div class="space-y-1.5 max-w-[82%]">
+                    <div class="bg-white text-ink rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm leading-snug">
+                      ご相談ありがとうございます✨<br>タロットを1枚引いてみましたよ。
                     </div>
-                    <div class="font-headline font-bold text-ink text-xs">運命の輪（正位置）</div>
-                    <p class="text-[10px] text-ink-soft leading-snug">追い風が吹く転機のサイン。心が軽くなる方を選んで大丈夫。</p>
+                    <!-- タロット結果カード（3D回転めくり演出・タップで何度でもめくれる） -->
+                    <div id="chat-step-3" class="chat-step bg-gradient-to-b from-[#faf6ff] to-white border border-purple-200 rounded-xl p-2.5 shadow-sm text-center space-y-1.5">
+                      <div class="text-[9px] font-bold text-lavender tracking-wider">TAROT READING</div>
+                      <div class="tarot-scene" id="tarot-flip-trigger" title="タップでカードをめくる">
+                        <div id="tarot-card-3d" class="tarot-card-3d">
+                          <div class="tarot-face tarot-front">
+                            <span class="text-lg">☸</span>
+                            <span class="text-[8px] mt-0.5 tracking-widest">Ⅹ</span>
+                          </div>
+                          <div class="tarot-face tarot-back">
+                            <span class="text-base">✦</span>
+                            <span class="text-[8px] mt-0.5">MIO</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="font-headline font-bold text-ink text-xs">運命の輪（正位置）</div>
+                      <p class="text-[10px] text-ink-soft leading-snug">追い風が吹く転機のサイン。心が軽くなる方を選んで大丈夫。</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -684,15 +968,15 @@
         </div>
 
         <!-- 右側：読みやすい拡大会話テキスト -->
-        <div class="flex-1 w-full">
+        <div class="anim-item flex-1 w-full" data-anim="right" data-delay="120">
           <div class="glass-soft rounded-3xl p-5 md:p-7 space-y-4">
-            <div class="flex gap-3 items-start">
+            <div class="anim-item flex gap-3 items-start" data-anim="up" data-delay="100">
               <img src="static/lp/mio-avatar.png" alt="澪" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-purple-200">
               <div class="bg-lavender-soft border border-purple-200/60 rounded-2xl rounded-tl-none p-3.5 text-sm text-ink leading-relaxed">
                 こんばんは。今日はどんなことを占いましょう？
               </div>
             </div>
-            <div class="flex gap-3 items-start flex-row-reverse">
+            <div class="anim-item flex gap-3 items-start flex-row-reverse" data-anim="up" data-delay="220">
               <div class="w-10 h-10 rounded-full bg-rose-soft border border-rose/30 flex items-center justify-center text-rose shrink-0">
                 <span class="material-symbols-outlined text-lg">person</span>
               </div>
@@ -700,7 +984,7 @@
                 転職しようか、迷っていて…
               </div>
             </div>
-            <div class="flex gap-3 items-start">
+            <div class="anim-item flex gap-3 items-start" data-anim="up" data-delay="340">
               <img src="static/lp/mio-avatar.png" alt="澪" class="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-purple-200">
               <div class="bg-lavender-soft border border-purple-200/60 rounded-2xl rounded-tl-none p-3.5 text-sm text-ink leading-relaxed">
                 タロットで見てみましょう。中央に「運命の輪」が正位置で出ています。今はまさに、流れが動くとき。あなたの中で答えはもう決まっているみたい。焦らず、心が軽くなる方を選んでみてくださいね。
@@ -713,15 +997,15 @@
     </div>
   </section>
 
-  <!-- 選ばれる理由 -->
+  <!-- 選ばれる理由（左右交互スライドイン） -->
   <section class="sec px-margin-mobile md:px-gutter bg-lavender-soft/65">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">選ばれる理由</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">はじめての方に、選ばれています。</h2>
       </div>
       <div class="space-y-5 md:space-y-6">
-        <div class="glass-soft rounded-2xl p-6 md:p-8 flex items-start md:items-center gap-4 md:gap-8">
+        <div class="anim-item glass-soft rounded-2xl p-6 md:p-8 flex items-start md:items-center gap-4 md:gap-8" data-anim="left" data-delay="0">
           <div class="shrink-0 text-center min-w-[64px]">
             <div class="hand text-rose text-xs font-bold">POINT</div>
             <div class="font-headline text-4xl md:text-6xl font-bold gold-gradient leading-none">01</div>
@@ -731,7 +1015,7 @@
             <p class="text-ink-soft text-sm md:text-[15px] leading-relaxed">専用アプリのダウンロードは不要。使い慣れたLINEで、通勤中も、眠れない夜も、いつでもすぐに相談できます。</p>
           </div>
         </div>
-        <div class="glass-soft rounded-2xl p-6 md:p-8 flex items-start md:items-center gap-4 md:gap-8 md:flex-row-reverse md:text-right">
+        <div class="anim-item glass-soft rounded-2xl p-6 md:p-8 flex items-start md:items-center gap-4 md:gap-8 md:flex-row-reverse md:text-right" data-anim="right" data-delay="120">
           <div class="shrink-0 text-center min-w-[64px]">
             <div class="hand text-rose text-xs font-bold">POINT</div>
             <div class="font-headline text-4xl md:text-6xl font-bold gold-gradient leading-none">02</div>
@@ -741,7 +1025,7 @@
             <p class="text-ink-soft text-sm md:text-[15px] leading-relaxed">7つの占術を使い分け、あなたの悩みに合わせて澪が丁寧に読み解きます。占いが初めての方にも、やさしい言葉で。</p>
           </div>
         </div>
-        <div class="glass-soft rounded-2xl p-6 md:p-8 flex items-start md:items-center gap-4 md:gap-8">
+        <div class="anim-item glass-soft rounded-2xl p-6 md:p-8 flex items-start md:items-center gap-4 md:gap-8" data-anim="left" data-delay="220">
           <div class="shrink-0 text-center min-w-[64px]">
             <div class="hand text-rose text-xs font-bold">POINT</div>
             <div class="font-headline text-4xl md:text-6xl font-bold gold-gradient leading-none">03</div>
@@ -755,10 +1039,10 @@
     </div>
   </section>
 
-  <!-- マイページ機能紹介（パステル調の美しい日本語UIモック） -->
+  <!-- マイページ機能紹介（スクロールで運勢グラフがスーッと描かれる演出） -->
   <section class="sec px-margin-mobile md:px-gutter" id="mypage">
     <div class="max-w-container-max mx-auto flex flex-col md:flex-row-reverse items-center gap-10 md:gap-12">
-      <div class="flex-1 space-y-5">
+      <div class="anim-item flex-1 space-y-5" data-anim="right">
         <p class="kicker">あなただけの記録</p>
         <h2 class="text-2xl md:text-4xl font-bold leading-snug text-ink">占って終わりじゃない。<br>“振り返れる”占い。</h2>
         <ul class="space-y-4">
@@ -787,8 +1071,8 @@
       </div>
 
       <!-- マイページUIモック -->
-      <div class="flex-1 flex justify-center w-full">
-        <div class="phone-frame w-full max-w-[290px]">
+      <div class="anim-item flex-1 flex justify-center w-full" data-anim="left">
+        <div id="mypage-phone" class="phone-frame w-full max-w-[290px]">
           <!-- ヘッダー -->
           <div class="bg-gradient-to-r from-[#8b64d6] via-[#a77ee4] to-[#e08cb4] text-white px-4 pt-4 pb-3.5">
             <div class="flex items-center justify-between text-[10px] opacity-90 mb-2">
@@ -806,14 +1090,13 @@
 
           <!-- ダッシュボード中身 -->
           <div class="bg-[#faf8ff] p-3.5 space-y-3">
-            <!-- 運勢グラフカード -->
+            <!-- 運勢グラフカード（スクロールで描かれる） -->
             <div class="bg-white rounded-2xl p-3 border border-purple-100 shadow-sm">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-ink">運勢トレンド</span>
                 <span class="text-[10px] bg-lavender-soft text-lavender-deep px-2 py-0.5 rounded-full font-semibold">過去7日間</span>
               </div>
-              <!-- SVG折れ線グラフ -->
-              <svg viewBox="0 0 220 82" class="w-full h-20" aria-label="運勢スコア推移グラフ">
+              <svg id="fortune-chart-svg" viewBox="0 0 220 82" class="w-full h-20" aria-label="運勢スコア推移グラフ">
                 <defs>
                   <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.38"/>
@@ -823,15 +1106,15 @@
                 <line x1="10" y1="18" x2="210" y2="18" stroke="#f1e9fc" stroke-width="1"/>
                 <line x1="10" y1="42" x2="210" y2="42" stroke="#f1e9fc" stroke-width="1"/>
                 <line x1="10" y1="66" x2="210" y2="66" stroke="#f1e9fc" stroke-width="1"/>
-                <path d="M16 58 L48 44 L80 48 L112 30 L144 34 L176 20 L204 12 L204 70 L16 70 Z" fill="url(#chartFill)"/>
-                <path d="M16 58 L48 44 L80 48 L112 30 L144 34 L176 20 L204 12" fill="none" stroke="#8b64d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="16" cy="58" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
-                <circle cx="48" cy="44" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
-                <circle cx="80" cy="48" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
-                <circle cx="112" cy="30" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
-                <circle cx="144" cy="34" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
-                <circle cx="176" cy="20" r="3.5" fill="#ffffff" stroke="#e57aa6" stroke-width="2"/>
-                <circle cx="204" cy="12" r="4.5" fill="#f4cf6a" stroke="#d49b24" stroke-width="2"/>
+                <path class="chart-area-path" d="M16 58 L48 44 L80 48 L112 30 L144 34 L176 20 L204 12 L204 70 L16 70 Z" fill="url(#chartFill)"/>
+                <path class="chart-line-path" d="M16 58 L48 44 L80 48 L112 30 L144 34 L176 20 L204 12" fill="none" stroke="#8b64d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle class="chart-dot" style="transition-delay:0.2s" cx="16" cy="58" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
+                <circle class="chart-dot" style="transition-delay:0.35s" cx="48" cy="44" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
+                <circle class="chart-dot" style="transition-delay:0.5s" cx="80" cy="48" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
+                <circle class="chart-dot" style="transition-delay:0.65s" cx="112" cy="30" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
+                <circle class="chart-dot" style="transition-delay:0.8s" cx="144" cy="34" r="3.5" fill="#ffffff" stroke="#8b64d6" stroke-width="2"/>
+                <circle class="chart-dot" style="transition-delay:0.95s" cx="176" cy="20" r="3.5" fill="#ffffff" stroke="#e57aa6" stroke-width="2"/>
+                <circle class="chart-dot chart-star-peak" style="transition-delay:1.1s" cx="204" cy="12" r="4.8" fill="#f4cf6a" stroke="#d49b24" stroke-width="2"/>
               </svg>
               <div class="flex justify-between text-[9px] text-ink-muted px-1 mt-0.5">
                 <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span class="text-gold font-bold">日★</span>
@@ -864,16 +1147,18 @@
   <!-- 利用シーン -->
   <section class="sec px-margin-mobile md:px-gutter bg-lavender-soft/65">
     <div class="max-w-container-max mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-16">
-      <div class="flex-1 flex justify-center">
+      <div class="anim-item flex-1 flex justify-center" data-anim="zoom">
         <div class="p-2 bg-white rounded-[2rem] border border-purple-200/70 shadow-[0_16px_40px_rgba(122,92,178,0.14)] max-w-md w-full">
           <img class="w-full rounded-[1.5rem]" src="static/lp/hero-woman.png" alt="スマホで占うイメージ">
         </div>
       </div>
       <div class="flex-1 space-y-5">
-        <p class="kicker">あなたのペースで</p>
-        <h2 class="text-2xl md:text-4xl font-bold leading-snug text-ink">好きなときに、<br>好きなだけ。</h2>
+        <div class="anim-item space-y-3" data-anim="up">
+          <p class="kicker">あなたのペースで</p>
+          <h2 class="text-2xl md:text-4xl font-bold leading-snug text-ink">好きなときに、<br>好きなだけ。</h2>
+        </div>
         <div class="space-y-3.5">
-          <div class="glass-soft rounded-2xl p-4 flex items-center gap-4">
+          <div class="anim-item glass-soft rounded-2xl p-4 flex items-center gap-4" data-anim="right" data-delay="60">
             <div class="w-11 h-11 rounded-xl bg-lavender-soft text-lavender flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-2xl">bedtime</span>
             </div>
@@ -882,7 +1167,7 @@
               <p class="text-xs text-ink-soft mt-0.5">今日をふり返り、明日へのヒントを。</p>
             </div>
           </div>
-          <div class="glass-soft rounded-2xl p-4 flex items-center gap-4">
+          <div class="anim-item glass-soft rounded-2xl p-4 flex items-center gap-4" data-anim="right" data-delay="160">
             <div class="w-11 h-11 rounded-xl bg-gold-soft text-gold flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-2xl">train</span>
             </div>
@@ -891,7 +1176,7 @@
               <p class="text-xs text-ink-soft mt-0.5">スキマ時間にサッと今日の運勢を。</p>
             </div>
           </div>
-          <div class="glass-soft rounded-2xl p-4 flex items-center gap-4">
+          <div class="anim-item glass-soft rounded-2xl p-4 flex items-center gap-4" data-anim="right" data-delay="260">
             <div class="w-11 h-11 rounded-xl bg-rose-soft text-rose flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-2xl">favorite</span>
             </div>
@@ -907,8 +1192,11 @@
 
   <!-- 中間CTA -->
   <section class="px-margin-mobile md:px-gutter pt-12 md:pt-16">
-    <div class="max-w-container-max mx-auto text-center rounded-[2rem] py-10 md:py-12 px-6 relative overflow-hidden bg-gradient-to-r from-[#f3eafd] via-[#fff3f8] to-[#fef8e6] border border-purple-200/80 shadow-[0_14px_36px_rgba(130,96,190,0.1)]">
-      <img src="static/lp/mio-avatar.png" alt="AI占い師 澪" class="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover mx-auto mb-3 ring-4 ring-white shadow-md">
+    <div class="anim-item max-w-container-max mx-auto text-center rounded-[2rem] py-10 md:py-12 px-6 relative overflow-hidden bg-gradient-to-r from-[#f3eafd] via-[#fff3f8] to-[#fef8e6] border border-purple-200/80 shadow-[0_14px_36px_rgba(130,96,190,0.1)]" data-anim="zoom">
+      <div class="relative inline-block mb-3">
+        <div class="aura-pulse absolute -inset-2 rounded-full bg-amber-200/50 blur-md"></div>
+        <img src="static/lp/mio-avatar.png" alt="AI占い師 澪" class="relative w-16 h-16 md:w-20 md:h-20 rounded-full object-cover mx-auto ring-4 ring-white shadow-md">
+      </div>
       <p class="hand text-base md:text-xl text-lavender-deep font-semibold mb-1.5">今日のあなたに、ひとこと。</p>
       <h2 class="text-xl md:text-3xl font-bold text-ink mb-6">まずは無料で、占ってみませんか？</h2>
       <a class="cta font-bold py-4 px-9 rounded-full text-base md:text-lg inline-flex items-center gap-2.5 w-full max-w-xs justify-center mx-auto" href="https://lin.ee/OBc87Mb">
@@ -921,15 +1209,15 @@
   <!-- 料金プラン -->
   <section class="sec px-margin-mobile md:px-gutter" id="pricing">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-4 space-y-3">
+      <div class="anim-item text-center mb-4 space-y-3" data-anim="up">
         <p class="kicker">料金プラン</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">まずは<span class="accent-gradient">無料</span>で。<br class="md:hidden">物足りなくなったら、いつでも。</h2>
       </div>
-      <p class="text-center text-sm text-ink-soft mb-10">縛りなし・いつでも解約OK。無料プランのままずっと使うのも大歓迎です。</p>
+      <p class="anim-item text-center text-sm text-ink-soft mb-10" data-anim="up" data-delay="80">縛りなし・いつでも解約OK。無料プランのままずっと使うのも大歓迎です。</p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
         <!-- 無料プラン -->
-        <div class="glass-soft rounded-2xl p-6 flex flex-col relative border-rose/45">
+        <div class="anim-item glass-soft rounded-2xl p-6 flex flex-col relative border-rose/45" data-anim="up" data-delay="0">
           <span class="free-stamp absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 text-xs whitespace-nowrap">まずはここから</span>
           <h3 class="text-lg font-bold text-ink mb-2 mt-1">無料</h3>
           <div class="text-3xl font-bold text-ink mb-5 font-headline">¥0<span class="text-sm font-normal text-ink-soft"> /月</span></div>
@@ -943,7 +1231,7 @@
         </div>
 
         <!-- スタンダード -->
-        <div class="glass-soft rounded-2xl p-6 flex flex-col">
+        <div class="anim-item glass-soft rounded-2xl p-6 flex flex-col" data-anim="up" data-delay="100">
           <h3 class="text-lg font-bold text-ink mb-2">スタンダード</h3>
           <div class="text-3xl font-bold text-ink mb-5 font-headline">¥1,280<span class="text-sm font-normal text-ink-soft"> /月</span></div>
           <ul class="space-y-2.5 mb-7 text-sm text-ink-soft flex-1">
@@ -956,7 +1244,7 @@
         </div>
 
         <!-- プレミアム（人気No.1） -->
-        <div class="rounded-2xl p-6 relative bg-gradient-to-b from-[#faf5ff] via-white to-[#fff7fb] border-2 border-lavender shadow-[0_14px_34px_rgba(139,100,214,0.18)] flex flex-col lg:scale-105 lg:z-10">
+        <div class="anim-item rounded-2xl p-6 relative bg-gradient-to-b from-[#faf5ff] via-white to-[#fff7fb] border-2 border-lavender shadow-[0_14px_34px_rgba(139,100,214,0.18)] flex flex-col lg:scale-105 lg:z-10" data-anim="zoom" data-delay="180">
           <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#d49b24] to-[#ebc254] text-white px-4 py-1 rounded-full text-xs font-bold whitespace-nowrap shadow-sm">✦ 人気No.1</span>
           <h3 class="text-lg font-bold text-ink mb-2 mt-1">プレミアム</h3>
           <div class="text-3xl font-bold accent-gradient mb-5 font-headline">¥2,980<span class="text-sm font-normal text-ink-soft"> /月</span></div>
@@ -970,7 +1258,7 @@
         </div>
 
         <!-- マックス -->
-        <div class="glass-soft rounded-2xl p-6 flex flex-col">
+        <div class="anim-item glass-soft rounded-2xl p-6 flex flex-col" data-anim="up" data-delay="260">
           <h3 class="text-lg font-bold text-ink mb-2">マックス</h3>
           <div class="text-3xl font-bold text-ink mb-5 font-headline">¥4,980<span class="text-sm font-normal text-ink-soft"> /月</span></div>
           <ul class="space-y-2.5 mb-7 text-sm text-ink-soft flex-1">
@@ -988,12 +1276,12 @@
   <!-- かんたん3ステップ -->
   <section class="sec px-margin-mobile md:px-gutter bg-lavender-soft/65">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">かんたん3ステップ</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">はじめ方は、30秒。</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8">
-        <div class="glass-soft rounded-2xl p-7 text-center space-y-3">
+        <div class="anim-item glass-soft rounded-2xl p-7 text-center space-y-3" data-anim="up" data-delay="0">
           <div class="hand text-rose text-sm font-bold">STEP 1</div>
           <div class="w-16 h-16 mx-auto rounded-2xl bg-lavender-soft text-lavender flex items-center justify-center">
             <span class="material-symbols-outlined text-4xl">add_reaction</span>
@@ -1001,7 +1289,7 @@
           <h3 class="text-lg font-bold text-ink">LINEで友だち追加</h3>
           <p class="text-ink-soft text-sm">下のボタンから、澪を友だち追加。</p>
         </div>
-        <div class="glass-soft rounded-2xl p-7 text-center space-y-3">
+        <div class="anim-item glass-soft rounded-2xl p-7 text-center space-y-3" data-anim="up" data-delay="130">
           <div class="hand text-rose text-sm font-bold">STEP 2</div>
           <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-soft text-rose flex items-center justify-center">
             <span class="material-symbols-outlined text-4xl">touch_app</span>
@@ -1009,7 +1297,7 @@
           <h3 class="text-lg font-bold text-ink">テーマを選ぶ</h3>
           <p class="text-ink-soft text-sm">恋愛・仕事・お金など、占いたいことをタップ。</p>
         </div>
-        <div class="glass-soft rounded-2xl p-7 text-center space-y-3">
+        <div class="anim-item glass-soft rounded-2xl p-7 text-center space-y-3" data-anim="up" data-delay="260">
           <div class="hand text-rose text-sm font-bold">STEP 3</div>
           <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-soft text-gold flex items-center justify-center">
             <span class="material-symbols-outlined text-4xl">auto_awesome</span>
@@ -1024,26 +1312,26 @@
   <!-- 安心への取り組み -->
   <section class="sec px-margin-mobile md:px-gutter">
     <div class="max-w-container-max mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">はじめてでも安心</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">安心して、ご利用いただくために</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="glass-card rounded-2xl p-6 text-center space-y-2.5">
+        <div class="anim-item glass-card rounded-2xl p-6 text-center space-y-2.5" data-anim="up" data-delay="0">
           <div class="w-12 h-12 mx-auto rounded-full bg-lavender-soft text-lavender flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">lock</span>
           </div>
           <h3 class="text-lg font-bold text-ink">安全な決済</h3>
           <p class="text-xs text-ink-soft leading-relaxed">お支払いは世界標準のStripeを利用。カード情報を当サービスが保持することはありません。</p>
         </div>
-        <div class="glass-card rounded-2xl p-6 text-center space-y-2.5">
+        <div class="anim-item glass-card rounded-2xl p-6 text-center space-y-2.5" data-anim="up" data-delay="120">
           <div class="w-12 h-12 mx-auto rounded-full bg-rose-soft text-rose flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">event_available</span>
           </div>
           <h3 class="text-lg font-bold text-ink">いつでも解約OK</h3>
           <p class="text-xs text-ink-soft leading-relaxed">縛りは一切なし。LINEのメニューからいつでも解約でき、その月の期間内はご利用可能です。</p>
         </div>
-        <div class="glass-card rounded-2xl p-6 text-center space-y-2.5">
+        <div class="anim-item glass-card rounded-2xl p-6 text-center space-y-2.5" data-anim="up" data-delay="240">
           <div class="w-12 h-12 mx-auto rounded-full bg-gold-soft text-gold flex items-center justify-center">
             <span class="material-symbols-outlined text-2xl">shield</span>
           </div>
@@ -1057,40 +1345,40 @@
   <!-- よくあるご質問 -->
   <section class="sec px-margin-mobile md:px-gutter bg-lavender-soft/65" id="faq">
     <div class="max-w-3xl mx-auto">
-      <div class="text-center mb-10 md:mb-14 space-y-3">
+      <div class="anim-item text-center mb-10 md:mb-14 space-y-3" data-anim="up">
         <p class="kicker">よくあるご質問</p>
         <h2 class="text-2xl md:text-4xl font-bold text-ink">はじめる前に、Q&amp;A</h2>
       </div>
       <div class="space-y-3.5">
-        <details class="glass-soft rounded-2xl p-5 group">
+        <details class="anim-item glass-soft rounded-2xl p-5 group" data-anim="up" data-delay="0">
           <summary class="flex justify-between items-center cursor-pointer font-bold text-sm md:text-base text-ink">
             本当に無料で使えますか？
             <span class="material-symbols-outlined text-lavender group-open:rotate-180 transition-transform">expand_more</span>
           </summary>
           <p class="text-ink-soft text-sm mt-3 leading-relaxed">はい。無料プランでは毎月10回まで、タロット占いを無料でご利用いただけます。有料プランへの加入は任意で、無料のままずっと使うこともできます。</p>
         </details>
-        <details class="glass-soft rounded-2xl p-5 group">
+        <details class="anim-item glass-soft rounded-2xl p-5 group" data-anim="up" data-delay="70">
           <summary class="flex justify-between items-center cursor-pointer font-bold text-sm md:text-base text-ink">
             解約はいつでもできますか？
             <span class="material-symbols-outlined text-lavender group-open:rotate-180 transition-transform">expand_more</span>
           </summary>
           <p class="text-ink-soft text-sm mt-3 leading-relaxed">はい。LINEのメニューからいつでも解約できます。縛りはありません。解約後も、その月の期間内はご利用いただけます。</p>
         </details>
-        <details class="glass-soft rounded-2xl p-5 group">
+        <details class="anim-item glass-soft rounded-2xl p-5 group" data-anim="up" data-delay="140">
           <summary class="flex justify-between items-center cursor-pointer font-bold text-sm md:text-base text-ink">
             支払い方法は？
             <span class="material-symbols-outlined text-lavender group-open:rotate-180 transition-transform">expand_more</span>
           </summary>
           <p class="text-ink-soft text-sm mt-3 leading-relaxed">クレジットカード（Visa / Mastercard / JCB / American Express）に対応。決済は安全なStripeを通じて行われます。</p>
         </details>
-        <details class="glass-soft rounded-2xl p-5 group">
+        <details class="anim-item glass-soft rounded-2xl p-5 group" data-anim="up" data-delay="210">
           <summary class="flex justify-between items-center cursor-pointer font-bold text-sm md:text-base text-ink">
             占いが当たらなかったら？
             <span class="material-symbols-outlined text-lavender group-open:rotate-180 transition-transform">expand_more</span>
           </summary>
           <p class="text-ink-soft text-sm mt-3 leading-relaxed">占いは未来を決めるものではなく、より良い選択のヒントです。日記機能で「当たった／当たらなかった」を記録し、自分だけの傾向を掴んでいけます。</p>
         </details>
-        <details class="glass-soft rounded-2xl p-5 group">
+        <details class="anim-item glass-soft rounded-2xl p-5 group" data-anim="up" data-delay="280">
           <summary class="flex justify-between items-center cursor-pointer font-bold text-sm md:text-base text-ink">
             スマホがあれば誰でも使えますか？
             <span class="material-symbols-outlined text-lavender group-open:rotate-180 transition-transform">expand_more</span>
@@ -1103,7 +1391,7 @@
 
   <!-- クロージングCTA -->
   <section class="sec px-margin-mobile md:px-gutter text-center relative overflow-hidden hero-bg">
-    <div class="max-w-2xl mx-auto relative z-10">
+    <div class="anim-item max-w-2xl mx-auto relative z-10" data-anim="zoom">
       <div class="relative inline-block mb-6">
         <svg class="absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] pointer-events-none spin-slow opacity-75" viewBox="0 0 160 160" fill="none" aria-hidden="true">
           <circle cx="80" cy="80" r="74" stroke="#d49b24" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="3 6"/>
@@ -1156,12 +1444,83 @@
 </div>
 
 <script>
-// 神秘的なキラキラ星屑・流れ星・スクロール演出
+// リッチ占いアニメーション制御（イントロ・星屑・パララックス・チャット劇・タロット3D・運勢グラフ）
 (function () {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canvas = document.getElementById('starfield-canvas');
 
-  // 1. 背景の星屑＆流れ星キャンバス
+  // =====================================================
+  // 1. オープニング星扉イントロ & ヒーロー登場トリガー
+  // =====================================================
+  const introEl = document.getElementById('mystic-intro');
+  let introClosed = false;
+
+  function finishIntro() {
+    if (introClosed) return;
+    introClosed = true;
+    if (introEl) {
+      introEl.classList.add('intro-exit');
+      setTimeout(() => introEl.remove(), 850);
+    }
+    document.body.classList.add('hero-ready');
+  }
+
+  if (prefersReducedMotion || !introEl) {
+    finishIntro();
+  } else {
+    introEl.addEventListener('click', finishIntro, { once: true });
+    setTimeout(finishIntro, 1250);
+  }
+
+  // =====================================================
+  // 2. スクロール進捗バー & リアルタイムパララックス
+  // =====================================================
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const parallaxEls = document.querySelectorAll('[data-parallax]');
+  let scrollBoost = 0;
+  let lastScrollY = window.scrollY;
+
+  function updateScrollEffects() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+    if (progressBar) {
+      progressBar.style.width = progress.toFixed(2) + '%';
+    }
+
+    const delta = Math.abs(scrollTop - lastScrollY);
+    scrollBoost = Math.min(4.5, scrollBoost + delta * 0.045);
+    lastScrollY = scrollTop;
+
+    if (!prefersReducedMotion) {
+      parallaxEls.forEach((el) => {
+        const speed = parseFloat(el.getAttribute('data-parallax') || '0');
+        el.style.transform = `translate3d(0, ${(scrollTop * speed).toFixed(1)}px, 0)`;
+      });
+    }
+  }
+  window.addEventListener('scroll', updateScrollEffects, { passive: true });
+  updateScrollEffects();
+
+  // =====================================================
+  // 3. ヒーロー澪カードの立体3Dマウスチルト（PC向け）
+  // =====================================================
+  const tiltEl = document.getElementById('mio-hero-tilt');
+  if (tiltEl && !prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
+    tiltEl.addEventListener('pointermove', (e) => {
+      const rect = tiltEl.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      tiltEl.style.transform = `rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 10).toFixed(2)}deg)`;
+    });
+    tiltEl.addEventListener('pointerleave', () => {
+      tiltEl.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  }
+
+  // =====================================================
+  // 4. 背景の星屑・4芒星キラキラ・流れ星キャンバス（スクロール連動加速付き）
+  // =====================================================
+  const canvas = document.getElementById('starfield-canvas');
   if (canvas && !prefersReducedMotion) {
     const ctx = canvas.getContext('2d');
     let width = 0;
@@ -1186,28 +1545,24 @@
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = width < 768 ? 30 : 54;
-      while (stars.length < targetCount) {
-        stars.push(createStar(true));
-      }
-      if (stars.length > targetCount) {
-        stars.length = targetCount;
-      }
+      const targetCount = width < 768 ? 38 : 68;
+      while (stars.length < targetCount) stars.push(createStar(true));
+      if (stars.length > targetCount) stars.length = targetCount;
     }
 
     function createStar(randomY) {
       const color = palette[Math.floor(Math.random() * palette.length)];
-      const isSparkle = Math.random() < 0.42;
+      const isSparkle = Math.random() < 0.48;
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : height + 10,
-        size: isSparkle ? (3.2 + Math.random() * 4.4) : (1.2 + Math.random() * 2.0),
+        y: randomY ? Math.random() * height : height + 12,
+        size: isSparkle ? (3.4 + Math.random() * 4.8) : (1.3 + Math.random() * 2.1),
         isSparkle: isSparkle,
-        vy: -(0.12 + Math.random() * 0.24),
-        vx: (Math.random() - 0.5) * 0.14,
+        vy: -(0.16 + Math.random() * 0.28),
+        vx: (Math.random() - 0.5) * 0.16,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.014 + Math.random() * 0.022,
-        maxAlpha: isSparkle ? (0.38 + Math.random() * 0.36) : (0.28 + Math.random() * 0.32),
+        speed: 0.018 + Math.random() * 0.026,
+        maxAlpha: isSparkle ? (0.42 + Math.random() * 0.4) : (0.3 + Math.random() * 0.36),
         color: color
       };
     }
@@ -1232,41 +1587,41 @@
     }
 
     function spawnShootingStar() {
-      const startX = width * (0.25 + Math.random() * 0.7);
-      const startY = height * (0.04 + Math.random() * 0.32);
+      const startX = width * (0.22 + Math.random() * 0.72);
+      const startY = height * (0.04 + Math.random() * 0.34);
       const angle = Math.PI * (0.72 + Math.random() * 0.12);
-      const speed = 7 + Math.random() * 4;
+      const speed = 7.5 + Math.random() * 4.2;
       shootingStars.push({
         x: startX,
         y: startY,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        length: 65 + Math.random() * 55,
+        length: 75 + Math.random() * 60,
         life: 0,
         maxLife: 34 + Math.random() * 18
       });
     }
 
     let frame = 0;
-    let nextShootFrame = 150 + Math.floor(Math.random() * 180);
+    let nextShootFrame = 95;
 
     function animate() {
       ctx.clearRect(0, 0, width, height);
       frame++;
+      scrollBoost *= 0.92;
 
-      // 舞い上がる星屑と4芒星キラキラ
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         s.x += s.vx;
-        s.y += s.vy;
+        s.y += s.vy * (1 + scrollBoost);
         s.phase += s.speed;
 
-        if (s.y < -16) {
+        if (s.y < -18) {
           stars[i] = createStar(false);
           continue;
         }
-        if (s.x < -16) s.x = width + 16;
-        if (s.x > width + 16) s.x = -16;
+        if (s.x < -18) s.x = width + 18;
+        if (s.x > width + 18) s.x = -18;
 
         const twinkleAlpha = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase))) * s.maxAlpha;
 
@@ -1280,10 +1635,9 @@
         }
       }
 
-      // 流れ星の生成と描画
       if (frame >= nextShootFrame) {
         spawnShootingStar();
-        nextShootFrame = frame + 210 + Math.floor(Math.random() * 240);
+        nextShootFrame = frame + 165 + Math.floor(Math.random() * 190);
       }
 
       for (let i = shootingStars.length - 1; i >= 0; i--) {
@@ -1293,29 +1647,27 @@
         st.life++;
 
         const progress = st.life / st.maxLife;
-        const alpha = progress < 0.25 ? (progress / 0.25) * 0.72 : (1 - progress) * 0.72;
+        const alpha = progress < 0.25 ? (progress / 0.25) * 0.8 : (1 - progress) * 0.8;
         const norm = Math.hypot(st.vx, st.vy) || 1;
         const tailX = st.x - (st.vx / norm) * st.length;
         const tailY = st.y - (st.vy / norm) * st.length;
 
         const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
         grad.addColorStop(0, `rgba(218, 165, 32, ${alpha})`);
-        grad.addColorStop(0.45, `rgba(167, 139, 250, ${alpha * 0.6})`);
+        grad.addColorStop(0.45, `rgba(167, 139, 250, ${alpha * 0.65})`);
         grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(st.x, st.y);
         ctx.lineTo(tailX, tailY);
         ctx.stroke();
 
-        drawFourPointStar(st.x, st.y, 4.2, alpha, { r: 234, g: 179, b: 8 });
+        drawFourPointStar(st.x, st.y, 4.8, alpha, { r: 234, g: 179, b: 8 });
 
-        if (st.life >= st.maxLife) {
-          shootingStars.splice(i, 1);
-        }
+        if (st.life >= st.maxLife) shootingStars.splice(i, 1);
       }
 
       requestAnimationFrame(animate);
@@ -1326,7 +1678,9 @@
     requestAnimationFrame(animate);
   }
 
-  // 2. クリック・タップ＆カーソル移動時のさりげないキラキラ星屑
+  // =====================================================
+  // 5. カーソル移動＆クリック時のキラキラ星屑
+  // =====================================================
   if (!prefersReducedMotion) {
     const sparkleChars = ['✦', '✧', '⋆'];
     const sparkleColors = ['#d49b24', '#a78bfa', '#e57aa6', '#f4cf6a'];
@@ -1338,10 +1692,10 @@
         el.textContent = sparkleChars[Math.floor(Math.random() * sparkleChars.length)];
         el.style.left = x + 'px';
         el.style.top = y + 'px';
-        el.style.fontSize = (10 + Math.random() * 9) + 'px';
+        el.style.fontSize = (11 + Math.random() * 9) + 'px';
         el.style.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
-        el.style.setProperty('--dx', ((Math.random() - 0.5) * 38).toFixed(1) + 'px');
-        el.style.setProperty('--dy', (-16 - Math.random() * 28).toFixed(1) + 'px');
+        el.style.setProperty('--dx', ((Math.random() - 0.5) * 44).toFixed(1) + 'px');
+        el.style.setProperty('--dy', (-18 - Math.random() * 32).toFixed(1) + 'px');
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 920);
       }
@@ -1351,32 +1705,149 @@
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       const now = performance.now();
-      if (now - lastMoveTime > 120) {
+      if (now - lastMoveTime > 95) {
         lastMoveTime = now;
         spawnCursorSparkle(e.clientX, e.clientY, 1);
       }
     }, { passive: true });
 
     window.addEventListener('pointerdown', (e) => {
-      spawnCursorSparkle(e.clientX, e.clientY, 4);
+      spawnCursorSparkle(e.clientX, e.clientY, 5);
     }, { passive: true });
   }
 
-  // 3. スクロール連動のふんわり出現アニメーション
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    const targets = document.querySelectorAll('main > section:not(:first-child) .glass-card, main > section:not(:first-child) .glass-soft, main > section:not(:first-child) .bubble, main > section:not(:first-child) .phone-frame');
-    targets.forEach((el) => el.classList.add('reveal-ready'));
-
-    const observer = new IntersectionObserver((entries) => {
+  // =====================================================
+  // 6. スクロール連動の多彩な出現アニメーション
+  // =====================================================
+  const animItems = document.querySelectorAll('.anim-item');
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    animItems.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const animObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
+          const el = entry.target;
+          const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+          if (delay > 0) {
+            el.style.transitionDelay = delay + 'ms';
+          }
+          el.classList.add('is-visible');
+          animObserver.unobserve(el);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
 
-    targets.forEach((el) => observer.observe(el));
+    animItems.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        el.classList.add('is-visible');
+      } else {
+        animObserver.observe(el);
+      }
+    });
+  }
+
+  // =====================================================
+  // 7. 安心バーの数字カウントアップ演出
+  // =====================================================
+  const kpiBar = document.getElementById('kpi-bar');
+  if (kpiBar && !prefersReducedMotion && 'IntersectionObserver' in window) {
+    let kpiAnimated = false;
+    const kpiObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && !kpiAnimated) {
+          kpiAnimated = true;
+          kpiBar.querySelectorAll('.count-num').forEach((el) => {
+            const target = parseInt(el.getAttribute('data-target') || '0', 10);
+            const duration = 900;
+            const startTime = performance.now();
+            function tick(now) {
+              const p = Math.min(1, (now - startTime) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = String(Math.round(target * eased));
+              if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+          });
+          kpiObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.2 });
+    kpiObserver.observe(kpiBar);
+  }
+
+  // =====================================================
+  // 8. LINEチャット劇 & タロットカード3Dめくり演出
+  // =====================================================
+  const chatPhone = document.getElementById('line-chat-phone');
+  const step1 = document.getElementById('chat-step-1');
+  const typing = document.getElementById('chat-typing');
+  const step2 = document.getElementById('chat-step-2');
+  const step3 = document.getElementById('chat-step-3');
+  const tarotCard = document.getElementById('tarot-card-3d');
+  const tarotTrigger = document.getElementById('tarot-flip-trigger');
+
+  if (tarotTrigger && tarotCard) {
+    tarotTrigger.addEventListener('click', () => {
+      tarotCard.classList.toggle('is-flipped');
+    });
+  }
+
+  function showChatAllImmediately() {
+    if (step1) step1.classList.add('chat-show');
+    if (typing) typing.classList.add('hidden');
+    if (step2) step2.classList.add('chat-show');
+    if (step3) step3.classList.add('chat-show');
+    if (tarotCard) tarotCard.classList.add('is-flipped');
+  }
+
+  if (chatPhone) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      showChatAllImmediately();
+    } else {
+      let chatPlayed = false;
+      const chatObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !chatPlayed) {
+            chatPlayed = true;
+            setTimeout(() => step1 && step1.classList.add('chat-show'), 180);
+            setTimeout(() => typing && typing.classList.remove('hidden'), 620);
+            setTimeout(() => {
+              if (typing) typing.classList.add('hidden');
+              if (step2) step2.classList.add('chat-show');
+            }, 1300);
+            setTimeout(() => {
+              if (step3) step3.classList.add('chat-show');
+            }, 1620);
+            setTimeout(() => {
+              if (tarotCard) tarotCard.classList.add('is-flipped');
+            }, 1980);
+            chatObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.25 });
+      chatObserver.observe(chatPhone);
+    }
+  }
+
+  // =====================================================
+  // 9. マイページSVG運勢グラフのスクロール描画演出
+  // =====================================================
+  const chartSvg = document.getElementById('fortune-chart-svg');
+  if (chartSvg) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      chartSvg.classList.add('chart-drawn');
+    } else {
+      const chartObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            chartSvg.classList.add('chart-drawn');
+            chartObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.3 });
+      chartObserver.observe(chartSvg);
+    }
   }
 })();
 </script>
